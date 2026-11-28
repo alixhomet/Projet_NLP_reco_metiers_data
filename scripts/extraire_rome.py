@@ -14,9 +14,12 @@ import pandas as pd
 
 DOSSIER_BRUT = "data/raw"
 DOSSIER_SORTIE = "data/interim"
-VERSION = "v462"  # numéro dans le nom des fichiers du ROME
+VERSION = "v462"  # numéro dans le nom des fichiers du ROME si France Travail décide de faire une nouvelle version
 
 # Les 14 métiers data qu'on garde : code ROME -> nom affiché dans l'appli
+# Choisis pendant l'exploration (notebook 01) : recherche de mots-clés dans les intitulés ROME
+# (data, données, statistique, décisionnel, IA, base de données), sans les faux positifs
+# (« mandataire ») ni les métiers Datacenter (infrastructure, pas analyse des données).
 METIERS = {
     "M1419": "Data Analyst",
     "M1405": "Data Scientist",
@@ -33,11 +36,11 @@ METIERS = {
     "M1423": "Chief Data Officer",
     "K1906": "Délégué à la protection des données (DPO)",
 }
-codes = list(METIERS.keys())
+codes = list(METIERS.keys()) # Récupère les codes ROME
 
 
 def lire(nom):
-    """Lit un fichier du ROME, par exemple lire("texte")."""
+    """Lit un fichier du ROME."""
     chemin = f"{DOSSIER_BRUT}/unix_{nom}_{VERSION}_utf8.csv"
     return pd.read_csv(chemin, dtype=str, keep_default_na=False)
 
@@ -52,8 +55,8 @@ os.makedirs(DOSSIER_SORTIE, exist_ok=True)
 
 
 # ---------- 1. Les métiers ----------
-rome = lire("referentiel_code_rome")
-textes = lire("texte")
+rome = lire("referentiel_code_rome") # metiers
+textes = lire("texte") # def
 
 # On garde seulement nos 14 métiers
 textes = textes[textes["code_rome"].isin(codes)]
@@ -78,8 +81,17 @@ for code in codes:
     })
 metiers = pd.DataFrame(lignes)
 
+# Les autres noms de chaque métier (ex. « Data miner » pour Data scientist), séparés par « ; »
+# Ils serviront à enrichir la description des métiers pour SBERT.
+appellations = lire("referentiel_appellation")
+appellations = appellations[appellations["code_rome"].isin(codes)]
+appellations = appellations[appellations["classification"] == "SYNONYME"]   # le nom principal est déjà dans libelle_rome
+appellations["libelle_appellation_court"] = appellations["libelle_appellation_court"].apply(nettoyer)
+autres_noms = appellations.groupby("code_rome")["libelle_appellation_court"].agg(";".join)
+metiers["appellations"] = metiers["code_rome"].map(autres_noms).fillna("")
 
-# ---------- 2. Les liens métier -> compétence / savoir ----------
+
+# ---------- 2. Les liens métier -> compétence / savoir ( numero ) ----------
 liens = lire("liens_rome_referentiels")
 
 # On garde nos 14 métiers et seulement le bloc 5 du ROME (« Compétences »)
@@ -88,16 +100,26 @@ liens = liens[liens["code_compo_bloc"] == "5"]
 
 # Dans ce bloc, la rubrique dit de quel type d'élément il s'agit ( savoir, savoir-faire ou savoir-être )
 types = {"1": "Savoir-faire", "2": "Savoir-être", "3": "Savoir"}
-liens["type"] = liens["code_rubrique"].map(types)
+liens["type"] = liens["code_rubrique"].map(types) # nouvelle colonne type contenant ( Savoir-faire, Savoir-être, Savoir )
 liens = liens[["code_rome", "code_ogr", "type"]].drop_duplicates()
+
+# Cœur de métier : le fichier coherence_item marque « Principale » les éléments centraux de chaque métier.
+# On ajoute une colonne principale = "oui" / "non", qui servira à l'importance dans le référentiel.
+coherence = lire("coherence_item")
+coherence = coherence[coherence["coeur_metier"] == "Principale"][["code_rome", "code_ogr"]]
+coherence["principale"] = "oui"
+liens = liens.merge(coherence, on=["code_rome", "code_ogr"], how="left")
+liens["principale"] = liens["principale"].fillna("non")
 
 # Pour chaque élément : combien de nos métiers l'utilisent, et lesquels
 nb_metiers = liens.groupby("code_ogr")["code_rome"].nunique().rename("nb_metiers")
-liste_metiers = (liens.groupby("code_ogr")["code_rome"]
-                 .apply(lambda c: ";".join(sorted(c))).rename("metiers"))
+# Pour chaque élément : la liste des métiers qui l'utilisent, séparés par « ; »
+liste_metiers = (liens.sort_values("code_rome")          # 1. on trie par code métier
+                 .groupby("code_ogr")["code_rome"]       # 2. on regroupe par élément
+                 .agg(";".join)                          # 3. on colle les codes avec « ; »
+                 .rename("metiers"))
 
-
-# ---------- 3. Les compétences ----------
+# ---------- 3. Les compétences ( intitulé ) ----------
 toutes_competences = lire("referentiel_competence")
 arborescence = lire("arborescence_competences")
 
@@ -127,7 +149,7 @@ competences = competences.sort_values(["nb_metiers", "libelle_competence"],
                                       ascending=[False, True])
 
 
-# ---------- 4. Les savoirs ----------
+# ---------- 4. Les savoirs ( intitulé ) ----------
 tous_savoirs = lire("referentiel_savoir")
 
 codes_savoirs = liens.loc[liens["type"] == "Savoir", "code_ogr"]
@@ -162,3 +184,6 @@ print(f"{nb_avant - len(liens)} liens écartés (diplômes)")
 print()
 print("Nombre d'éléments par métier :")
 print(pd.crosstab(liens["code_rome"].map(METIERS), liens["type"]))
+print()
+print("Éléments « Principale » (cœur de métier) par métier :")
+print(liens[liens["principale"] == "oui"].groupby(liens["code_rome"].map(METIERS)).size())
