@@ -4,7 +4,7 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 
 **État au 2026-11-18 : phase 1 terminée.** L'application tourne de bout en bout (questionnaire, résultats, transparence, référentiel) avec le mini-référentiel d'exemple et des **similarités factices**. Le classement affiché n'a aucune valeur réelle (bandeau orange dans l'app, drapeau `PHASE1_FAKE_SCORES` dans `src/config.py`).
 
-**2026-11-22 : référentiel réel livré par P1 (branche `data/referentiel`).** `data/reference/` contient maintenant le référentiel construit à partir du ROME 4.0 : 6 blocs, 70 compétences, 14 métiers, 272 liens. Plus de mention `EXEMPLE` dans le référentiel. `pytest` vert (15 tests) et l'appli tourne. Les similarités restent factices tant que P2 et P3 n'ont pas branché SBERT.
+**2026-11-29 : référentiel réel livré par P1 et fusionné dans `dev`.** `data/reference/` contient le référentiel construit à partir du ROME 4.0 : 6 blocs, 70 compétences, 14 métiers, 272 liens, avec une importance tirée du cœur de métier ROME. `pytest` vert (15 tests) et l'appli tourne. Les similarités restent factices tant que P2 et P3 n'ont pas branché SBERT.
 
 ## Ce qui a été fait (phase 1, squelette)
 
@@ -23,19 +23,21 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 ## Ce qu'il reste à faire
 
 ### P1 Données (`data/referentiel`)
+
 - [x] ROME 4.0 version 62 (publiée le 19/10/2026) téléchargé sur data.gouv.fr le 22/11/2026, rangé dans `data/raw/` (ignoré par Git, 38 Mo). Licence Ouverte (à citer dans le notebook).
-- [x] Extraction des 14 métiers data par `scripts/extraire_rome.py` vers `data/interim/` : `rome_jobs.csv` (14 métiers), `rome_competences.csv` (327 compétences), `rome_savoirs.csv` (149 savoirs, diplômes retirés), `rome_liens.csv` (695 liens).
+- [x] Exploration du ROME (29 fichiers, choix justifié des 14 métiers) dans le notebook 01.
+- [x] Extraction des 14 métiers data par `scripts/extraire_rome.py` vers `data/interim/` : `rome_jobs.csv` (14 métiers, avec leurs appellations), `rome_competences.csv` (327 compétences), `rome_savoirs.csv` (149 savoirs, diplômes retirés), `rome_liens.csv` (695 liens, avec le cœur de métier ROME).
 - [x] Référentiel dans `data/reference/`, construit par `scripts/construire_referentiel.py` :
   - 6 blocs choisis à partir des données (regroupement des 14 métiers selon leurs compétences ROME, plus un bloc transverse) : B01 Analyse & statistiques, B02 IA & Machine Learning, B03 Ingénierie & bases de données, B04 BI & aide à la décision, B05 Gouvernance & conformité, B06 Pilotage & communication.
-  - 70 compétences : les ~280 savoir-faire ROME regroupés par sens et reformulés (descriptions de 8 à 20 mots, mots-clés pour les cases à cocher). Correspondance traçable dans `data/curation/competences_retenues.csv` (colonne `codes_rome`). 4 compétences trop vagues écartées.
-  - 14 métiers (`J01` à `J14`) avec leur définition ROME et leur `rome_code`.
-  - 272 liens métier-compétence. Importance : 3 si la compétence est dans un bloc cœur du métier, 1 si elle est transverse (B06) hors cœur, 2 sinon.
+  - 70 compétences : les 319 savoir-faire ROME regroupés par sens et reformulés (descriptions de 8 à 20 mots, mots-clés pour les cases à cocher). Correspondance traçable dans `data/curation/competences_retenues.csv` (colonne `codes_rome`). 4 compétences trop vagues écartées. Curation relue.
+  - 14 métiers (`J01` à `J14`) avec leur définition ROME, enrichie de leurs appellations (« Aussi appelé : … »), et leur `rome_code`.
+  - 272 liens métier-compétence. Importance : 3 = cœur de métier selon le ROME (`coherence_item`, « Principale »), 1 = compétence transverse (B06) hors cœur, 2 = autres.
 - [x] Tests adaptés (`tests/test_reference.py`) : volumes du vrai référentiel, chaque bloc et chaque métier utilisé, plus de mention `EXEMPLE`.
-- [ ] Relire la curation (`data/curation/competences_retenues.csv`), corriger si besoin et relancer le script.
+- [x] `notebooks/01_referentiel.ipynb` complet et commenté (exploration, extraction, blocs par clustering, curation, référentiel, validation TF-IDF + KMeans, limites).
+- [x] `scikit-learn` ajouté à `requirements.txt` (clustering et TF-IDF du notebook 01).
 - [ ] 11 à 28 compétences par métier, au-dessus de la cible de 8 à 15 de la conception : à réduire seulement si P3 voit un problème au scoring.
-- [ ] Documenter l'origine (ROME 4.0, e-CF 3.0 si utilisé) et chaque transformation dans le notebook.
-- [ ] `notebooks/01_referentiel.ipynb` (commenté), validation par clustering (KMeans, silhouette).
-- [ ] Proposer des colonnes secteur / type de poste si l'équipe les retient (voir décisions).
+- [ ] Proposer des colonnes secteur / type de poste si l'équipe les retient (décision 3). Source trouvée pendant l'exploration : `arborescence_secteur_activite` du ROME (35 secteurs, un secteur principal par métier), plutôt que la NAF. Autre piste : les centres d'intérêt (`arborescence_centre_interet`).
+- [ ] Slides de la partie données.
 
 ### P2 NLP (`nlp/embeddings`)
 - [ ] Vérifier que `paraphrase-multilingual-MiniLM-L12-v2` existe, le tester sur 20 paires du référentiel, puis figer le choix. Vérifier l'installation de torch / sentence-transformers sur Python 3.14.
@@ -99,3 +101,4 @@ python scripts/construire_referentiel.py   # data/interim/ + curation -> data/re
 | 2026-11-18 | `Conception.md` renommé en `conception.md` | P4 avec Claude |
 | 2026-11-22 | Extraction des 14 métiers data du ROME 4.0 v62 (`scripts/extraire_rome.py`, `data/interim/`), décisions 8 et 9 ajoutées | P1 |
 | 2026-11-22 | Référentiel réel dans `data/reference/` (6 blocs, 70 compétences, 14 métiers, 272 liens) via `scripts/construire_referentiel.py` et `data/curation/`, tests adaptés, décision 10 ajoutée | P1 |
+| 2026-11-29 | Exploration du ROME, importance tirée du cœur de métier ROME, appellations dans les descriptions, notebook 01 complet, scikit-learn ajouté | P1 |
