@@ -15,8 +15,9 @@ FICHIER_CURATION = "data/curation/competences_retenues.csv"
 
 
 # ---------- 1. Les blocs ----------
-# Choisis à partir des données : les 14 métiers se regroupent en 5 familles quand on
-# compare leurs compétences ROME (clustering), plus un bloc pour les compétences transverses.
+# Choisis à partir des données (voir notebook 01, partie 4) : en comparant leurs compétences ROME
+# (indice de Jaccard + clustering hiérarchique), les 14 métiers se regroupent en 5 familles.
+# On y ajoute un bloc pour les compétences transverses (projet, communication).
 blocs = pd.DataFrame([
     ("B01", "Analyse & statistiques",
      "Explorer, modéliser et interpréter des données avec des méthodes statistiques pour éclairer une décision."),
@@ -44,13 +45,29 @@ competences = curation[["competency_id", "label", "description", "block_id", "ke
 
 # ---------- 3. Les métiers ----------
 rome_jobs = pd.read_csv(f"{DOSSIER_INTERIM}/rome_jobs.csv", dtype=str, keep_default_na=False)
-metiers = pd.DataFrame({
-    "job_id": [f"J{i:02d}" for i in range(1, len(rome_jobs) + 1)],
-    "title": rome_jobs["title"],
-    "description": rome_jobs["description"],   # définition officielle du ROME
-    "rome_code": rome_jobs["code_rome"],
-})
+
+lignes = []
+numero = 1
+for _, metier in rome_jobs.iterrows():   # on passe sur chaque métier, une ligne à la fois
+    # Description = définition ROME + les autres noms du métier (pour aider SBERT)
+    description = metier["description"]
+    if metier["appellations"] != "":
+        autres_noms = metier["appellations"].replace(";", ", ")
+        description = description.rstrip(". ") + ". Aussi appelé : " + autres_noms + "."
+
+    lignes.append({
+        "job_id": "J" + str(numero).zfill(2),   # J01, J02, ... J14
+        "title": metier["title"],
+        "description": description,
+        "rome_code": metier["code_rome"],
+    })
+    numero = numero + 1
+
+metiers = pd.DataFrame(lignes)
+
+# Dictionnaire code ROME -> job_id (ex. "M1419" -> "J01"), utilisé à l'étape 4
 code_vers_job = dict(zip(metiers["rome_code"], metiers["job_id"]))
+
 
 
 # ---------- 4. Les liens métier -> compétence ----------
@@ -66,37 +83,24 @@ for ligne in curation.itertuples():
 
 rome_liens["competency_id"] = rome_liens["code_ogr"].map(correspondance)
 rome_liens = rome_liens.dropna(subset=["competency_id"])  # savoirs et compétences écartées
-liens = rome_liens[["code_rome", "competency_id"]].drop_duplicates()
+
+# Une compétence retenue regroupe plusieurs compétences ROME : elle est « au cœur du métier »
+# si au moins une d'entre elles est marquée « Principale » pour ce métier (coherence_item).
+rome_liens["principale"] = rome_liens["principale"] == "oui"
+liens = rome_liens.groupby(["code_rome", "competency_id"], as_index=False)["principale"].any()
 liens["job_id"] = liens["code_rome"].map(code_vers_job)
 
-# Importance (le ROME ne la donne pas, règle à justifier dans le notebook) :
-#   3 = la compétence est dans un bloc « cœur » du métier
+# Importance (de 1 à 3) :
+#   3 = au cœur du métier selon le ROME (coeur_metier = « Principale »)
 #   1 = compétence transverse (bloc Pilotage & communication) hors cœur de métier
 #   2 = tous les autres cas
-BLOCS_COEUR = {
-    "M1419": ["B01", "B04"],  # Data Analyst
-    "M1405": ["B01", "B02"],  # Data Scientist
-    "M1811": ["B03"],         # Data Engineer
-    "M1889": ["B02"],         # Ingénieur IA / Machine Learning
-    "M1873": ["B02"],         # Spécialiste IA embarquée
-    "M1414": ["B01"],         # Ingénieur statisticien
-    "K2403": ["B01"],         # Biostatisticien
-    "M1824": ["B04", "B03"],  # Développeur BI
-    "M1851": ["B04"],         # Analyste BI
-    "M1872": ["B04"],         # Consultant BI
-    "M1868": ["B03"],         # Architecte bases de données
-    "M1894": ["B03"],         # Administrateur bases de données
-    "M1423": ["B05", "B06"],  # Chief Data Officer
-    "K1906": ["B05"],         # DPO
-}
 bloc_de = dict(zip(competences["competency_id"], competences["block_id"]))
 
 
 def importance(ligne):
-    bloc = bloc_de[ligne["competency_id"]]
-    if bloc in BLOCS_COEUR[ligne["code_rome"]]:
+    if ligne["principale"]:
         return 3
-    if bloc == "B06":
+    if bloc_de[ligne["competency_id"]] == "B06":
         return 1
     return 2
 
