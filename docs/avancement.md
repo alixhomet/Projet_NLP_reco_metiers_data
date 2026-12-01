@@ -12,6 +12,8 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 - Vérifié hors dépôt sur `dev` + PR n°2 : 27 tests verts, et le vrai cosinus branché à la place des deux fonctions factices passe dans `run_engine` sans autre modification (premier appel environ 3 s, les suivants 0,1 s). Le classement est cohérent sur deux profils courts, à titre indicatif seulement.
 - `dev` n'a pas encore `embeddings.py` ni de scoring réel : **les similarités restent factices** et `PHASE1_FAKE_SCORES` vaut toujours `True`.
 - Ordre restant : fusion de la PR n°2, branchement par P3, puis corrections de P1 sur les descriptions de métiers (128 tokens) **avant** la calibration de P3.
+- Relecteurs assignés sur GitHub le 1er déc : Alix et Jacky sur les PR n°2 et n°4. Marche à suivre testée pour que P3 branche le cosinus : `docs/transmission_P2_vers_P3.md`.
+- **Oral : mardi 8 décembre, 10 à 15 min de présentation** (dit par Pia le 1er déc). Heure, TP3 inclus ou non, et date limite du dépôt Boostcamp restent à confirmer. Il n'y a plus de jour de marge : à discuter, avancer le gel du code au samedi 5 au soir.
 
 ## Ce qui a été fait (phase 1, squelette)
 
@@ -53,6 +55,9 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 - [x] Baseline TF-IDF (`TfidfModele`). fastText non fait.
 - [x] `notebooks/02_nlp.ipynb` et dépendances dans `requirements.txt` (PR n°2, en attente de relecture).
 - [ ] Trancher avec P3 « description seule » ou « libellé + description + mots-clés » pour encoder une compétence (décision D8 du todo).
+- [x] Note de transmission à P3 : `docs/transmission_P2_vers_P3.md` (code testé sur une copie de `scoring/engine`).
+- [ ] Exécuter `notebooks/02_nlp.ipynb` de haut en bas dans VS Code (noyau `.venv`) avec les paires de P3 : récupérer ses fichiers par `git checkout origin/scoring/engine -- data/test_profiles` sans les commiter. À refaire sur ses 10 profils de test quand ils existent.
+- [ ] Slides « analyse sémantique », explication du TP3, journal des difficultés (échéance dim 6 déc).
 
 ### P3 Scoring (`scoring/engine`)
 - [ ] Remplacer `_similarities` et `_affinity_raw` par le cosinus sur les embeddings de P2, puis passer `PHASE1_FAKE_SCORES` à `False` (PR sur `config.py`).
@@ -71,7 +76,8 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 ### Tous
 - [ ] Journal des difficultés au fil de l'eau (`journal_difficultes.md`).
 - [ ] Notebooks commentés à chaque étape, slides de sa partie, présentation orale individuelle.
-- [ ] Confirmer la date limite auprès de l'enseignante et ajuster les phases.
+- [x] Date de l'oral : mardi 8 décembre, 10 à 15 min de présentation (Pia, 2026-12-01).
+- [ ] Confirmer l'heure, si le TP3 (5 min) est inclus dans la présentation, et la date limite du dépôt Boostcamp ; ajuster les phases.
 
 ## Décisions à prendre à quatre
 
@@ -114,3 +120,4 @@ python scripts/construire_referentiel.py   # data/interim/ + curation -> data/re
 | 2026-12-01 | Embeddings SBERT avec cache, baseline TF-IDF, notebook 02, 26 tests verts sur la branche (PR n°2, en relecture par Alix et Jacky) | P2 |
 | 2026-12-01 | `get_model` mémorisé (le moteur ne rechargeait pas SBERT à chaque appel), test ajouté. PR n°4 : modèle figé dans `config.py` | P2 |
 | 2026-12-01 | Questionnaire aligné sur ROME (PR n°3, n°5), pages et interface finalisées (PR n°6), fusionnées dans `dev` | P4 |
+| 2026-12-01 | Note de P2 à P3 pour brancher le cosinus, relecteurs Alix et Jacky assignés sur les PR n°2 et n°4, oral fixé au mardi 8 décembre | P2 |
