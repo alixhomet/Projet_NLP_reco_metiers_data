@@ -1,21 +1,21 @@
 {
-  "_note": "PR 4a : les six questions Likert sont alignées sur les six blocs du référentiel. Les outils proposés figurent dans les mots-clés de competencies.csv et spaCy a été retiré. La question sur la tokenisation est remplacée par une question sur la classification de textes (B02). La question de déploiement porte sur un modèle (B02). Une question RGPD est ajoutée (B05). Le préfixe EXEMPLE a été retiré des libellés. L’identifiant de section correspond à la clé du contrat de réponses. Le champ block indique le bloc de compétences visé.",
+  "_note": "Les questions couvrent des expériences professionnelles, scolaires, associatives et personnelles. Les identifiants, les types et les rattachements aux six blocs suivent le contrat de réponses. La classification de textes et le déploiement sont évalués dans B02, et le RGPD dans B05.",
   "sections": [
     {
       "id": "profile",
-      "title": "1. Profil",
+      "title": "1. Votre parcours",
       "questions": [
         {
           "id": "niveau",
           "type": "single",
-          "text": "Quel est votre niveau d’études ?",
+          "text": "Quel est votre niveau d’études actuel ou le plus élevé atteint ?",
           "options": ["Bac+2", "Bac+3", "Bac+5", "Doctorat", "Autre"],
           "block": null
         },
         {
           "id": "experience_annees",
           "type": "number",
-          "text": "Combien d’années d’expérience professionnelle avez-vous ?",
+          "text": "Combien d’années d’expérience professionnelle avez-vous ? Indiquez 0 si vous débutez.",
           "min": 0,
           "max": 40,
           "block": null
@@ -29,49 +29,49 @@
         {
           "id": "stats",
           "type": "likert",
-          "text": "Quel est votre niveau pour analyser des données et interpréter des résultats statistiques ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour comparer des chiffres, repérer une tendance et expliquer ce qu’elle signifie ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B01"
         },
         {
           "id": "ml",
           "type": "likert",
-          "text": "Quel est votre niveau pour entraîner et évaluer des modèles d’apprentissage automatique ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour essayer un outil d’IA et vérifier si ses réponses sont utiles et fiables ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B02"
         },
         {
           "id": "ingenierie_donnees",
           "type": "likert",
-          "text": "Quel est votre niveau pour organiser et interroger des données dans une base ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour organiser des informations dans un tableau ou une base afin de les retrouver et de les réutiliser ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B03"
         },
         {
           "id": "bi",
           "type": "likert",
-          "text": "Quel est votre niveau pour créer des tableaux de bord et suivre des indicateurs ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour créer un tableau ou un graphique qui permet de suivre une activité et de prendre une décision ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B04"
         },
         {
           "id": "gouvernance",
           "type": "likert",
-          "text": "Quel est votre niveau pour appliquer des règles de confidentialité et de protection des données ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour décider quelles informations personnelles garder, qui peut y accéder et comment les protéger ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B05"
         },
         {
           "id": "gestion_projet",
           "type": "likert",
-          "text": "Quel est votre niveau pour coordonner un projet data et communiquer ses résultats ? (1 = débutant, 5 = expert)",
+          "text": "À quel point êtes-vous à l’aise pour organiser un projet avec d’autres personnes et expliquer les résultats obtenus ? (1 = jamais fait ou débutant, 5 = très à l’aise)",
           "block": "B06"
         }
       ]
     },
     {
       "id": "tools",
-      "title": "3. Outils",
+      "title": "3. Outils utilisés",
       "questions": [
         {
           "id": "outils",
           "type": "multi",
-          "text": "Quels outils avez-vous déjà utilisés ?",
+          "text": "Lesquels de ces outils avez-vous déjà utilisés, même pour une tâche simple ? Si aucun ne correspond, laissez la liste vide.",
           "options": ["Python", "SQL", "pandas", "scikit-learn", "PyTorch", "Git", "Docker", "Excel", "Power BI", "Jira", "AWS"],
           "block": null
         }
@@ -79,77 +79,77 @@
     },
     {
       "id": "open",
-      "title": "4. Expérience",
+      "title": "4. Vos expériences",
       "questions": [
         {
           "id": "q_projet",
           "type": "open",
-          "text": "Décrivez un projet dont vous êtes fier et le rôle que vous y avez joué.",
+          "text": "Décrivez une situation où vous avez résolu un problème ou amélioré quelque chose. Quel était votre rôle, qu’avez-vous fait et quel a été le résultat ? Pensez à un emploi, un stage, vos études, une association ou un projet personnel.",
           "block": null
         },
         {
           "id": "q_gout",
           "type": "open",
-          "text": "Quelles tâches vous plaisent le plus dans le travail avec les données ?",
+          "text": "Quelles activités vous plaisent le plus dans un travail ou un projet ? Par exemple, comprendre un problème, organiser des informations, expliquer un résultat ou coordonner une équipe. Donnez un exemple concret.",
           "block": null
         },
         {
           "id": "q_appris",
           "type": "open",
-          "text": "Décrivez un sujet technique que vous avez appris seul récemment.",
+          "text": "Décrivez quelque chose que vous avez appris récemment. Comment l’avez-vous appris et dans quelle situation l’avez-vous utilisé ?",
           "block": null
         }
       ]
     },
     {
       "id": "guided",
-      "title": "5. Questions guidées",
+      "title": "5. Situations concrètes",
       "questions": [
         {
           "id": "classification_textes",
           "type": "yes_no_detail",
-          "text": "Avez-vous déjà utilisé un modèle pour classer automatiquement des textes ?",
-          "detail_label": "Décrivez les textes, la méthode utilisée et le résultat obtenu.",
+          "text": "Avez-vous déjà utilisé un outil qui classe automatiquement des textes, par exemple des avis, des messages ou des documents, ou participé à un projet qui le faisait ?",
+          "detail_label": "Décrivez ce qui était classé et votre rôle. Vous avez par exemple pu définir les catégories, préparer des exemples ou vérifier le classement.",
           "block": "B02"
         },
         {
           "id": "deploiement",
           "type": "yes_no_detail",
-          "text": "Avez-vous déjà mis un modèle de prédiction à disposition d’utilisateurs ou d’une application ?",
-          "detail_label": "Expliquez comment le modèle a été déployé et utilisé.",
+          "text": "Avez-vous déjà aidé à mettre en service un outil qui utilise l’IA ou fait des prévisions, par exemple en le configurant, en le testant ou en aidant les premiers utilisateurs ?",
+          "detail_label": "Expliquez à quoi servait l’outil et ce que vous avez fait pour le mettre en service.",
           "block": "B02"
         },
         {
           "id": "evaluation",
           "type": "yes_no_detail",
-          "text": "Avez-vous déjà mesuré la qualité d’un modèle de prédiction ?",
-          "detail_label": "Précisez les mesures utilisées et ce qu’elles vous ont appris.",
+          "text": "Avez-vous déjà vérifié la qualité des résultats d’un outil d’IA, par exemple en les comparant à des exemples connus ou en repérant des erreurs ?",
+          "detail_label": "Expliquez ce que vous avez vérifié et ce que vous avez constaté.",
           "block": "B02"
         },
         {
           "id": "rgpd",
           "type": "yes_no_detail",
-          "text": "Avez-vous déjà appliqué des règles de protection des données personnelles dans un projet ?",
-          "detail_label": "Décrivez les mesures prises, sans inclure de données personnelles.",
+          "text": "Avez-vous déjà contribué à protéger des informations personnelles, par exemple en retirant des noms d’un fichier, en limitant les accès ou en évitant de collecter des informations inutiles ?",
+          "detail_label": "Décrivez la mesure prise et votre rôle, sans inclure de données personnelles.",
           "block": "B05"
         }
       ]
     },
     {
       "id": "preferences",
-      "title": "6. Préférences de poste",
+      "title": "6. Vos préférences de poste",
       "questions": [
         {
           "id": "secteur",
           "type": "multi",
-          "text": "Dans quels secteurs souhaitez-vous travailler ?",
+          "text": "Quels secteurs vous intéressent ? Vous pouvez laisser la liste vide si vous explorez encore vos options.",
           "options": ["télécom", "santé", "finance", "industrie", "éducation", "conseil"],
           "block": null
         },
         {
           "id": "type_poste",
           "type": "multi",
-          "text": "Quel type de poste vous attire ?",
+          "text": "Quelles activités aimeriez-vous retrouver dans votre poste ? L’analyse consiste à interpréter des informations, la recherche à explorer des pistes, l’ingénierie à construire des solutions et le management à coordonner le travail d’une équipe.",
           "options": ["analyse", "recherche", "ingénierie", "management"],
           "block": null
         }
