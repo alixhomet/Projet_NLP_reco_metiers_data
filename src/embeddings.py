@@ -1,7 +1,10 @@
 """Encodage SBERT avec cache disque (.cache/, invalidé par un hash des CSV).
 
-Propriétaire : P2 (NLP). Phase 1 : squelette. `reference_hash` est réel, le reste sera
-écrit par P2 (le moteur factice de scoring.py n'a pas besoin d'embeddings).
+Propriétaire : P2 (NLP). Contrat avec P3 (scoring) :
+- `encode(textes, model)` -> matrice (n_textes, dim), vecteurs de norme 1 : le produit
+  scalaire de deux lignes est donc directement leur cosinus ;
+- `encode_reference(refs, model)` -> {"competencies": (n_comp, dim), "jobs": (n_jobs, dim)},
+  lignes dans le même ordre que `competencies.csv` et `jobs.csv`.
 """
 import hashlib
 from pathlib import Path
@@ -21,15 +24,51 @@ def reference_hash(path: Path = config.REFERENCE_DIR) -> str:
 
 def get_model(name: str = config.MODEL_NAME):
     """Charge le modèle SentenceTransformer (côté app : l'envelopper dans st.cache_resource)."""
-    raise NotImplementedError("P2 : charger SentenceTransformer(name)")
+    # Import différé : le reste du projet (et les tests) tourne sans sentence-transformers.
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(name)
 
 
 def encode(texts: list[str], model=None) -> np.ndarray:
     """Encode des textes en matrice (n_textes, dim), vecteurs normalisés."""
-    raise NotImplementedError("P2 : model.encode(texts, normalize_embeddings=True)")
+    model = model or get_model()
+    if not texts:  # une liste vide doit donner une matrice (0, dim), pas une erreur
+        return np.zeros((0, model.get_sentence_embedding_dimension()), dtype=np.float32)
+    return np.asarray(model.encode(list(texts), normalize_embeddings=True, convert_to_numpy=True),
+                      dtype=np.float32)
 
 
-def encode_reference(refs: dict, model=None) -> dict[str, np.ndarray]:
-    """Embeddings des compétences et des métiers, lus dans .cache/<hash>/*.npy si présents,
-    sinon calculés puis écrits."""
-    raise NotImplementedError("P2 : cache .npy invalidé par reference_hash()")
+def reference_texts(refs: dict) -> dict[str, list[str]]:
+    """Textes à encoder, dans l'ordre des CSV : description des compétences et des métiers.
+
+    Hypothèse de la conception : une phrase descriptive donne de meilleurs embeddings qu'un
+    libellé seul. Le notebook 02 compare cette option à « libellé + description ».
+    """
+    return {
+        "competencies": refs["competencies"]["description"].tolist(),
+        "jobs": refs["jobs"]["description"].tolist(),
+    }
+
+
+def encode_reference(refs: dict, model=None, model_name: str = config.MODEL_NAME,
+                     cache_dir: Path = config.CACHE_DIR,
+                     reference_dir: Path = config.REFERENCE_DIR) -> dict[str, np.ndarray]:
+    """Embeddings des compétences et des métiers, lus dans .cache/<modèle>/<hash>/*.npy si
+    présents, sinon calculés puis écrits.
+
+    Le dossier dépend du modèle ET du hash des CSV : changer de modèle ou modifier un CSV
+    du référentiel recalcule tout, sans jamais servir un cache périmé.
+    """
+    folder = Path(cache_dir) / model_name.replace("/", "_") / reference_hash(reference_dir)
+    texts = reference_texts(refs)
+    files = {key: folder / f"{key}.npy" for key in texts}
+
+    if all(f.exists() for f in files.values()):
+        return {key: np.load(f) for key, f in files.items()}
+
+    model = model or get_model(model_name)
+    folder.mkdir(parents=True, exist_ok=True)
+    result = {key: encode(texts[key], model) for key in texts}
+    for key, f in files.items():
+        np.save(f, result[key])
+    return result
