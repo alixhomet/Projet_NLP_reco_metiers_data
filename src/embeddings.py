@@ -8,11 +8,11 @@ Propriétaire : P2 (NLP). Contrat avec P3 (scoring) :
 
 Comment brancher (vérifié le 2026-12-01 sur le référentiel réel : 70 compétences, 14 métiers) :
 
-- P3, dans `scoring.py`, remplacer `_similarities` et `_affinity_raw` (mêmes signatures) par :
-      ref = encode_reference(refs, model)
-      sims = encode([s["text"] for s in segments], model) @ ref["competencies"].T
-      aff = (encode([texte_complet], model) @ ref["jobs"].T)[0]
-  L'ordre des lignes est celui des CSV, donc celui de `comp_ids` et `job_ids` dans `compute_scores`.
+- P3, dans `scoring.py` : code testé dans `docs/transmission_P2_vers_P3.md`. En bref, `compute_scores`
+  calcule `ref = encode_reference(refs)` une fois, puis `_similarities` et `_affinity_raw` reçoivent `ref`
+  (au lieu de `comp_ids` et `job_ids`) et font `encode(textes) @ ref["competencies"].T` et
+  `encode([texte_complet]) @ ref["jobs"].T`. L'ordre des lignes est celui des CSV, donc celui de
+  `comp_ids` et `job_ids` dans `compute_scores`.
 - P3 : `encode(textes)` sans modèle suffit, `get_model()` est mémorisé (une seule charge par processus).
   `run_engine(answers, refs, params)` reste donc appelable depuis l'app sans lui passer de modèle.
 - P4, dans l'app : rien à brancher pour le modèle. Le premier appel du moteur charge SBERT (environ 30 s
@@ -57,7 +57,9 @@ def encode(texts: list[str], model=None) -> np.ndarray:
     """Encode des textes en matrice (n_textes, dim), vecteurs normalisés."""
     model = model or get_model()
     if not texts:  # une liste vide doit donner une matrice (0, dim), pas une erreur
-        return np.zeros((0, model.get_sentence_embedding_dimension()), dtype=np.float32)
+        # sentence-transformers 6 a renommé la méthode ; TfidfModele et les faux modèles gardent l'ancien nom.
+        dim = getattr(model, "get_embedding_dimension", model.get_sentence_embedding_dimension)()
+        return np.zeros((0, dim), dtype=np.float32)
     return np.asarray(model.encode(list(texts), normalize_embeddings=True, convert_to_numpy=True),
                       dtype=np.float32)
 
