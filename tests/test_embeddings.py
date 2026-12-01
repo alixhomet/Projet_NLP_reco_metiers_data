@@ -1,5 +1,7 @@
 """Tests du cache d'embeddings, avec un faux modèle (pas de téléchargement, rapide)."""
 import shutil
+import sys
+import types
 
 import numpy as np
 
@@ -71,6 +73,23 @@ def test_changer_le_texte_encode_invalide_le_cache(tmp_path, monkeypatch):
         k: ["X " + t for t in v] for k, v in original(r).items()})
     embeddings.encode_reference(refs, modele, cache_dir=tmp_path)
     assert modele.appels > appels
+
+
+def test_get_model_charge_le_modele_une_seule_fois(monkeypatch):
+    """Le moteur appelle encode() sans passer de modèle (l'app ne le lui donne pas) :
+    get_model ne doit pas recharger SBERT (environ 30 s) à chaque appel."""
+    charges = []
+
+    class FauxSBERT:
+        def __init__(self, name):
+            charges.append(name)
+
+    monkeypatch.setitem(sys.modules, "sentence_transformers",
+                        types.SimpleNamespace(SentenceTransformer=FauxSBERT))
+    embeddings.get_model.cache_clear()
+    assert embeddings.get_model() is embeddings.get_model()
+    assert len(charges) == 1
+    embeddings.get_model.cache_clear()  # ne laisse pas le faux modèle en mémoire aux autres tests
 
 
 def test_tfidf_meme_interface_et_norme_1():

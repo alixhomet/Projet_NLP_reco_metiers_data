@@ -13,15 +13,19 @@ Comment brancher (vérifié le 2026-12-01 sur le référentiel réel : 70 compé
       sims = encode([s["text"] for s in segments], model) @ ref["competencies"].T
       aff = (encode([texte_complet], model) @ ref["jobs"].T)[0]
   L'ordre des lignes est celui des CSV, donc celui de `comp_ids` et `job_ids` dans `compute_scores`.
-- P4, dans l'app : charger le modèle prend environ 30 s sur un poste de développement, donc
-  `get_model` va dans `st.cache_resource` et `encode_reference` dans `st.cache_data` (argument du
-  modèle préfixé par `_` pour qu'il ne soit pas haché). Le cache disque `.cache/` évite de recalculer
-  le référentiel entre deux lancements, mais pas de recharger le modèle.
+- P3 : `encode(textes)` sans modèle suffit, `get_model()` est mémorisé (une seule charge par processus).
+  `run_engine(answers, refs, params)` reste donc appelable depuis l'app sans lui passer de modèle.
+- P4, dans l'app : rien à brancher pour le modèle. Le premier appel du moteur charge SBERT (environ 30 s
+  sur un poste de développement), les suivants non, y compris quand la page Transparence relance le
+  moteur à chaque curseur. Pour que cette attente ne tombe pas sur le premier clic d'un utilisateur,
+  appeler `get_model()` au démarrage de l'app (par exemple dans `st.cache_resource`). Le cache disque
+  `.cache/` évite de recalculer le référentiel entre deux lancements, mais pas de recharger le modèle.
 - Limite : au-delà de 128 tokens (environ 90 mots) le modèle ignore la suite du texte. Les
   compétences (17 à 31 tokens) ne sont pas concernées ; les descriptions de métiers le sont (P1),
   et le texte complet d'un profil peut l'être (P3 : à surveiller pour l'affinité globale).
 """
 import hashlib
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -37,8 +41,13 @@ def reference_hash(path: Path = config.REFERENCE_DIR) -> str:
     return digest.hexdigest()[:16]
 
 
+@lru_cache(maxsize=2)
 def get_model(name: str = config.MODEL_NAME):
-    """Charge le modèle SentenceTransformer (côté app : l'envelopper dans st.cache_resource)."""
+    """Charge le modèle SentenceTransformer, une seule fois par processus.
+
+    Mémorisé ici et non dans Streamlit : le moteur (src/) appelle `encode` sans recevoir de modèle,
+    et sans cette mémorisation chaque appel rechargerait SBERT (environ 30 s).
+    """
     # Import différé : le reste du projet (et les tests) tourne sans sentence-transformers.
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(name)
