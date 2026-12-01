@@ -290,7 +290,11 @@ with st.container(key="questionnaire_page"):
                 afficher_question(section_id, question)
 
     with st.container(key="questionnaire_envoi"):
-        st.caption("Votre récit suffit pour lancer l’analyse.")
+        st.caption(
+    "Évitez les noms, coordonnées et informations confidentielles. "
+    "Pour lancer l’analyse, vos réponses sont enregistrées dans un fichier "
+    "sur la machine qui héberge l’application."
+)
 
         if st.button("Découvrir mes pistes de métiers", type="primary"):
             valeurs = collecter_reponses(questionnaire)
