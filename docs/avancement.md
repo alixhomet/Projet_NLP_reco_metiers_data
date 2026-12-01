@@ -6,6 +6,13 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 
 **2026-11-29 : référentiel réel livré par P1 et fusionné dans `dev`.** `data/reference/` contient le référentiel construit à partir du ROME 4.0 : 6 blocs, 70 compétences, 14 métiers, 272 liens, avec une importance tirée du cœur de métier ROME. `pytest` vert (15 tests) et l'appli tourne. Les similarités restent factices tant que P2 et P3 n'ont pas branché SBERT.
 
+**2026-12-01 : embeddings SBERT livrés en PR, application avancée.**
+- P2 : PR n°2 (embeddings, cache, baseline TF-IDF, notebook 02) en relecture par Alix et Jacky, PR n°4 (modèle figé dans `config.py`) ouverte. `get_model` est mémorisé pour que le moteur n'ait pas à passer de modèle.
+- P4 : PR n°3, n°5 et n°6 fusionnées dans `dev` (questionnaire aligné sur ROME, pages et interface finalisées). Les cinq pages se parcourent sans erreur en partant de `Accueil.py` (test hors dépôt avec `streamlit.testing`).
+- Vérifié hors dépôt sur `dev` + PR n°2 : 27 tests verts, et le vrai cosinus branché à la place des deux fonctions factices passe dans `run_engine` sans autre modification (premier appel environ 3 s, les suivants 0,1 s). Le classement est cohérent sur deux profils courts, à titre indicatif seulement.
+- `dev` n'a pas encore `embeddings.py` ni de scoring réel : **les similarités restent factices** et `PHASE1_FAKE_SCORES` vaut toujours `True`.
+- Ordre restant : fusion de la PR n°2, branchement par P3, puis corrections de P1 sur les descriptions de métiers (128 tokens) **avant** la calibration de P3.
+
 ## Ce qui a été fait (phase 1, squelette)
 
 - Arborescence conforme à la conception, `.gitignore`, `.gitattributes` (nbstripout), `.streamlit/config.toml`, `pytest.ini`, `requirements.txt` épinglé (Python 3.14.3).
@@ -42,7 +49,7 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 ### P2 NLP (`nlp/embeddings`)
 - [x] `paraphrase-multilingual-MiniLM-L12-v2` vérifié et testé sur les 50 paires annotées de P3 (indicatif). torch 2.15 / sentence-transformers 6.3 fonctionnent sur Python 3.14.
 - [ ] Figer le modèle dans `config.py` : PR dédiée annoncée aux quatre (commit prêt en local, PR non ouverte). Aucun autre modèle SBERT n'a été comparé.
-- [x] `get_model`, `encode`, `encode_reference` (cache `.npy` dans `.cache/`, invalidé par le hash des CSV et des textes encodés). Mode d'emploi pour P3 et P4 dans la docstring de `src/embeddings.py`.
+- [x] `get_model`, `encode`, `encode_reference` (cache `.npy` dans `.cache/`, invalidé par le hash des CSV et des textes encodés). Mode d'emploi pour P3 et P4 dans la docstring de `src/embeddings.py`. `get_model` est mémorisé (`lru_cache`) : le moteur appelle `encode` sans modèle sans recharger SBERT.
 - [x] Baseline TF-IDF (`TfidfModele`). fastText non fait.
 - [x] `notebooks/02_nlp.ipynb` et dépendances dans `requirements.txt` (PR n°2, en attente de relecture).
 - [ ] Trancher avec P3 « description seule » ou « libellé + description + mots-clés » pour encoder une compétence (décision D8 du todo).
@@ -104,4 +111,6 @@ python scripts/construire_referentiel.py   # data/interim/ + curation -> data/re
 | 2026-11-22 | Extraction des 14 métiers data du ROME 4.0 v62 (`scripts/extraire_rome.py`, `data/interim/`), décisions 8 et 9 ajoutées | P1 |
 | 2026-11-22 | Référentiel réel dans `data/reference/` (6 blocs, 70 compétences, 14 métiers, 272 liens) via `scripts/construire_referentiel.py` et `data/curation/`, tests adaptés, décision 10 ajoutée | P1 |
 | 2026-11-29 | Exploration du ROME, importance tirée du cœur de métier ROME, appellations dans les descriptions, notebook 01 complet, scikit-learn ajouté | P1 |
-| 2026-12-01 | Embeddings SBERT avec cache, baseline TF-IDF, notebook 02, 25 tests verts (PR n°2, en relecture) | P2 |
+| 2026-12-01 | Embeddings SBERT avec cache, baseline TF-IDF, notebook 02, 26 tests verts sur la branche (PR n°2, en relecture par Alix et Jacky) | P2 |
+| 2026-12-01 | `get_model` mémorisé (le moteur ne rechargeait pas SBERT à chaque appel), test ajouté. PR n°4 : modèle figé dans `config.py` | P2 |
+| 2026-12-01 | Questionnaire aligné sur ROME (PR n°3, n°5), pages et interface finalisées (PR n°6), fusionnées dans `dev` | P4 |
