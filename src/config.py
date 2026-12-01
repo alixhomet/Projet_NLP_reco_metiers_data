@@ -13,7 +13,13 @@ SESSIONS_DIR = ROOT / "data" / "sessions"      # ignoré par Git
 TEST_PROFILES_DIR = ROOT / "data" / "test_profiles"
 CACHE_DIR = ROOT / ".cache"                    # ignoré par Git
 
-# --- Modèle d'embeddings (hypothèse, à tester sur le référentiel avant de le figer)
+# --- Modèle d'embeddings : FIGÉ (P2, décembre 2026) ---------------------------
+# Justification : notebooks/02_nlp.ipynb (SBERT contre TF-IDF sur les 50 paires annotées de P3).
+# Vecteurs de 384 dimensions ; le texte est lu jusqu'à 128 tokens, le reste est ignoré
+# (descriptions de métiers : voir le notebook, section 4).
+# Limite : aucun autre modèle SBERT n'a été comparé à celui-ci.
+# Changer de modèle recalcule le cache (un dossier par nom de modèle) et impose de refaire
+# la calibration de τ_bas et τ_haut côté P3 : à faire en PR dédiée, annoncée aux quatre.
 MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 # --- Paramètres de scoring (docs/conception.md, section Scoring) -------------
