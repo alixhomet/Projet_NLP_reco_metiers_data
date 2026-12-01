@@ -56,11 +56,14 @@ def encode_reference(refs: dict, model=None, model_name: str = config.MODEL_NAME
     """Embeddings des compétences et des métiers, lus dans .cache/<modèle>/<hash>/*.npy si
     présents, sinon calculés puis écrits.
 
-    Le dossier dépend du modèle ET du hash des CSV : changer de modèle ou modifier un CSV
-    du référentiel recalcule tout, sans jamais servir un cache périmé.
+    Changer de modèle, modifier un CSV du référentiel ou changer les textes encodés recalcule
+    tout, sans jamais servir un cache périmé.
     """
-    folder = Path(cache_dir) / model_name.replace("/", "_") / reference_hash(reference_dir)
     texts = reference_texts(refs)
+    # Le dossier dépend du modèle, du hash des CSV ET des textes réellement encodés :
+    # changer la façon de construire le texte (voir reference_texts) invalide aussi le cache.
+    empreinte = hashlib.sha256("|".join(t for k in sorted(texts) for t in texts[k]).encode()).hexdigest()[:8]
+    folder = Path(cache_dir) / model_name.replace("/", "_") / f"{reference_hash(reference_dir)}_{empreinte}"
     files = {key: folder / f"{key}.npy" for key in texts}
 
     if all(f.exists() for f in files.values()):
@@ -72,3 +75,24 @@ def encode_reference(refs: dict, model=None, model_name: str = config.MODEL_NAME
     for key, f in files.items():
         np.save(f, result[key])
     return result
+
+
+class TfidfModele:
+    """Baseline TF-IDF : même interface que SentenceTransformer (`encode`, dimension),
+    donc utilisable partout où l'on passe un modèle (`encode`, `encode_reference`).
+
+    Ne capte que les mots exacts, pas le sens : sert de point de comparaison pour SBERT.
+    Utiliser `model_name="tfidf"` avec `encode_reference` pour séparer son cache de celui de SBERT.
+    """
+
+    def __init__(self, corpus: list[str]):
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        # strip_accents : « données » et « donnees » comptent pour le même mot.
+        self.vectorizer = TfidfVectorizer(strip_accents="unicode").fit(corpus)
+
+    def get_sentence_embedding_dimension(self) -> int:
+        return len(self.vectorizer.vocabulary_)
+
+    def encode(self, texts, normalize_embeddings=True, convert_to_numpy=True):
+        # TfidfVectorizer normalise déjà chaque ligne (norme 1) : le produit scalaire = cosinus.
+        return self.vectorizer.transform(texts).toarray()

@@ -59,3 +59,25 @@ def test_modifier_un_csv_recalcule(tmp_path):
 
 def test_encode_liste_vide():
     assert embeddings.encode([], FauxModele()).shape == (0, 8)
+
+
+def test_changer_le_texte_encode_invalide_le_cache(tmp_path, monkeypatch):
+    refs, modele = load_reference(), FauxModele()
+    embeddings.encode_reference(refs, modele, cache_dir=tmp_path)
+    appels = modele.appels
+    original = embeddings.reference_texts
+    # on simule un autre choix de texte (libellé + description) sans toucher aux CSV
+    monkeypatch.setattr(embeddings, "reference_texts", lambda r: {
+        k: ["X " + t for t in v] for k, v in original(r).items()})
+    embeddings.encode_reference(refs, modele, cache_dir=tmp_path)
+    assert modele.appels > appels
+
+
+def test_tfidf_meme_interface_et_norme_1():
+    refs = load_reference()
+    corpus = refs["competencies"]["description"].tolist()
+    modele = embeddings.TfidfModele(corpus)
+    m = embeddings.encode(corpus[:3], modele)
+    assert m.shape == (3, modele.get_sentence_embedding_dimension())
+    assert np.allclose(np.linalg.norm(m, axis=1), 1)
+    assert embeddings.encode([], modele).shape[0] == 0
