@@ -40,10 +40,12 @@ Fichier de suivi commun : mettez-le à jour dans la PR de votre tâche (cochez, 
 - [ ] Slides de la partie données.
 
 ### P2 NLP (`nlp/embeddings`)
-- [ ] Vérifier que `paraphrase-multilingual-MiniLM-L12-v2` existe, le tester sur 20 paires du référentiel, puis figer le choix. Vérifier l'installation de torch / sentence-transformers sur Python 3.14.
-- [ ] Implémenter `get_model`, `encode`, `encode_reference` (cache `.npy` dans `.cache/`, invalidé par `reference_hash`).
-- [ ] Baseline TF-IDF (et fastText si le temps le permet), comparaison des modèles et justification.
-- [ ] `notebooks/02_nlp.ipynb`, ajout des dépendances à `requirements.txt` (PR dédiée).
+- [x] `paraphrase-multilingual-MiniLM-L12-v2` vérifié et testé sur les 50 paires annotées de P3 (indicatif). torch 2.15 / sentence-transformers 6.3 fonctionnent sur Python 3.14.
+- [ ] Figer le modèle dans `config.py` : PR dédiée annoncée aux quatre (commit prêt en local, PR non ouverte). Aucun autre modèle SBERT n'a été comparé.
+- [x] `get_model`, `encode`, `encode_reference` (cache `.npy` dans `.cache/`, invalidé par le hash des CSV et des textes encodés). Mode d'emploi pour P3 et P4 dans la docstring de `src/embeddings.py`.
+- [x] Baseline TF-IDF (`TfidfModele`). fastText non fait.
+- [x] `notebooks/02_nlp.ipynb` et dépendances dans `requirements.txt` (PR n°2, en attente de relecture).
+- [ ] Trancher avec P3 « description seule » ou « libellé + description + mots-clés » pour encoder une compétence (décision D8 du todo).
 
 ### P3 Scoring (`scoring/engine`)
 - [ ] Remplacer `_similarities` et `_affinity_raw` par le cosinus sur les embeddings de P2, puis passer `PHASE1_FAKE_SCORES` à `False` (PR sur `config.py`).
@@ -102,3 +104,4 @@ python scripts/construire_referentiel.py   # data/interim/ + curation -> data/re
 | 2026-11-22 | Extraction des 14 métiers data du ROME 4.0 v62 (`scripts/extraire_rome.py`, `data/interim/`), décisions 8 et 9 ajoutées | P1 |
 | 2026-11-22 | Référentiel réel dans `data/reference/` (6 blocs, 70 compétences, 14 métiers, 272 liens) via `scripts/construire_referentiel.py` et `data/curation/`, tests adaptés, décision 10 ajoutée | P1 |
 | 2026-11-29 | Exploration du ROME, importance tirée du cœur de métier ROME, appellations dans les descriptions, notebook 01 complet, scikit-learn ajouté | P1 |
+| 2026-12-01 | Embeddings SBERT avec cache, baseline TF-IDF, notebook 02, 25 tests verts (PR n°2, en relecture) | P2 |

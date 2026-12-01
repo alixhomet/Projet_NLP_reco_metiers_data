@@ -5,6 +5,21 @@ Propriétaire : P2 (NLP). Contrat avec P3 (scoring) :
   scalaire de deux lignes est donc directement leur cosinus ;
 - `encode_reference(refs, model)` -> {"competencies": (n_comp, dim), "jobs": (n_jobs, dim)},
   lignes dans le même ordre que `competencies.csv` et `jobs.csv`.
+
+Comment brancher (vérifié le 2026-12-01 sur le référentiel réel : 70 compétences, 14 métiers) :
+
+- P3, dans `scoring.py`, remplacer `_similarities` et `_affinity_raw` (mêmes signatures) par :
+      ref = encode_reference(refs, model)
+      sims = encode([s["text"] for s in segments], model) @ ref["competencies"].T
+      aff = (encode([texte_complet], model) @ ref["jobs"].T)[0]
+  L'ordre des lignes est celui des CSV, donc celui de `comp_ids` et `job_ids` dans `compute_scores`.
+- P4, dans l'app : charger le modèle prend environ 30 s sur un poste de développement, donc
+  `get_model` va dans `st.cache_resource` et `encode_reference` dans `st.cache_data` (argument du
+  modèle préfixé par `_` pour qu'il ne soit pas haché). Le cache disque `.cache/` évite de recalculer
+  le référentiel entre deux lancements, mais pas de recharger le modèle.
+- Limite : au-delà de 128 tokens (environ 90 mots) le modèle ignore la suite du texte. Les
+  compétences (17 à 31 tokens) ne sont pas concernées ; les descriptions de métiers le sont (P1),
+  et le texte complet d'un profil peut l'être (P3 : à surveiller pour l'affinité globale).
 """
 import hashlib
 from pathlib import Path
