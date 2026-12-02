@@ -1,7 +1,31 @@
 # Note de P2 (Pia) à P3 (Jacky) : brancher les embeddings dans le scoring
 
-Rédigée le 2026-12-01. Liée à la PR n°2 (embeddings SBERT avec cache) et à la PR n°4 (modèle figé dans `config.py`).
+Rédigée le 2026-12-01, mise à jour le 2026-12-02. Liée à la PR n°2 (embeddings SBERT avec cache) et à la PR n°4 (modèle figé dans `config.py`).
 Tout ce qui est décrit ici a été **testé hors dépôt** sur une copie de ta branche `scoring/engine` plus mon `embeddings.py`. Les limites de ce test sont en bas.
+
+## Du nouveau le 2 décembre (à lire en premier)
+
+- **P1 a raccourci les 14 descriptions de métiers** : elles font 49 à 67 tokens (avant : 121 à 242, 13 sur 14 coupées). Tu peux calibrer dessus.
+- **`dev` est fusionné dans `nlp/embeddings`**, conflit du journal des difficultés réglé.
+- **Nouveau test** dans `tests/test_embeddings.py` : il échoue si une description de métier ou de compétence dépasse 128 tokens (il télécharge le tokeniseur au premier lancement).
+- **Ta branche (54ae96d) fusionne sans conflit avec la mienne.** Sur cette fusion, avec le patch ci-dessous appliqué tel quel : 28 tests verts.
+
+### Ce que donnent tes 10 profils avec le vrai cosinus (seuils non calibrés)
+
+Le profil pauvre ne reçoit bien aucune recommandation. Sur les 9 autres :
+
+| Version | Métier attendu en 1er | `top3_doit_contenir` respecté |
+| --- | --- | --- |
+| Anciennes descriptions | 2/9 | 7/9 |
+| Descriptions actuelles | 5/9 | 8/9 |
+| Actuelles + découpage des profils longs | 5/9 | 7/9 |
+
+À regarder en calibrant :
+- J06 (Ingénieur statisticien) passe en tête à tort sur les profils 01, 04 et 07.
+- Paraphrases (profils 09 et 10) : écart de couverture maximal de 0,115, pour une cible < 0,05.
+- 7 profils sur 10 dépassent 128 tokens en texte complet (jusqu'à 236) : la fin est ignorée pour l'affinité, pas pour la couverture (calculée phrase par phrase, 54 tokens au plus). J'ai essayé de découper le texte et de moyenner les vecteurs : aucun gain, donc **pas ajouté au code**. On le remesure après ta calibration.
+
+Limites : 9 profils seulement, résultats indicatifs.
 
 ## Ce que tu as à faire, dans l'ordre
 
@@ -65,7 +89,7 @@ Compte environ 20 à 30 s : les tests du moteur chargent maintenant le vrai mod�
 ### 5. Ouvrir ta PR
 Elle n'est pas encore ouverte. La n°3 est déjà prise (application) : ce sera le numéro suivant. Sans elle, personne ne peut relire ton travail, et mon notebook 02 (sections 7 à 9) lit ton fichier `data/test_profiles/paires_annotees.csv`.
 
-## Ce que j'ai vérifié (copie de ta branche + `embeddings.py`)
+## Ce que j'ai vérifié le 1er décembre (copie de ta branche + `embeddings.py`)
 - La fusion de `nlp/embeddings` dans `scoring/engine` se fait sans conflit.
 - Avec le patch ci-dessus : 26 tests verts, et le profil vide déclenche toujours le garde-fou.
 - `encode_reference` renvoie `(70, 384)` et `(14, 384)`, vecteurs de norme 1.
@@ -83,7 +107,7 @@ Elle n'est pas encore ouverte. La n°3 est déjà prise (application) : ce sera 
 - **Seuils** : sur tes 50 paires, le 90e percentile des « non » est à 0,50 et la médiane des « oui » à 0,55. τ_bas et τ_haut seraient donc très proches, et les valeurs par défaut (0,25 et 0,75) semblent trop écartées. Indicatif seulement : 50 paires, un annotateur, 25 compétences sur 70.
 - **Négation** : le modèle comprend mal « sans… ».
 - **Décision D8** (à trancher avec moi) : encoder une compétence avec sa description seule (choix actuel, AUC 0,89) ou avec libellé, description et mots-clés (AUC 0,87 mais meilleur « première compétence trouvée », 72 % contre 60 %). Changer ce choix change les embeddings, donc la calibration : mieux vaut décider avant de calibrer.
-- **Descriptions de métiers** : 13 sur 14 dépassent 128 tokens, la fin est ignorée pour l'affinité. P1 doit les ramener à 2 ou 3 phrases (prévu jeudi). Le cache se recalcule tout seul quand les CSV changent, mais **calibre après leurs corrections**, sinon la calibration est à refaire.
+- **Descriptions de métiers** : réglé le 2 décembre (voir en haut). Le cache se recalcule tout seul quand les CSV changent ; si le référentiel change encore, la calibration est à refaire.
 - **Cache** : `.cache/` est ignoré par Git. Changer de modèle, un CSV ou le texte encodé recalcule tout, sans jamais servir un cache périmé.
 
 ## Contact
