@@ -3,6 +3,7 @@
 # Entrées :
 #   - data/interim/rome_jobs.csv et rome_liens.csv   (produits par extraire_rome.py)
 #   - data/curation/competences_retenues.csv          (table écrite à la main)
+#   - data/curation/descriptions_metiers.csv          (descriptions courtes écrites à la main)
 # Sorties : les 4 CSV de data/reference/ (blocks, competencies, jobs, job_competencies)
 #
 # Lancement depuis la racine du projet : python scripts/construire_referentiel.py
@@ -12,6 +13,7 @@ import pandas as pd
 DOSSIER_INTERIM = "data/interim"
 DOSSIER_REFERENCE = "data/reference"
 FICHIER_CURATION = "data/curation/competences_retenues.csv"
+FICHIER_DESCRIPTIONS = "data/curation/descriptions_metiers.csv"
 
 
 # ---------- 1. Les blocs ----------
@@ -46,19 +48,19 @@ competences = curation[["competency_id", "label", "description", "block_id", "ke
 # ---------- 3. Les métiers ----------
 rome_jobs = pd.read_csv(f"{DOSSIER_INTERIM}/rome_jobs.csv", dtype=str, keep_default_na=False)
 
+# Descriptions courtes : la définition ROME résumée en 2 ou 3 phrases + 1 à 3 autres noms
+# du métier (32 à 41 mots). Le modèle SBERT ignore tout ce qui dépasse 128 tokens
+# (environ 90 mots) : les définitions ROME complètes (83 à 154 mots) étaient coupées.
+courtes = pd.read_csv(FICHIER_DESCRIPTIONS, dtype=str, keep_default_na=False)
+description_de = dict(zip(courtes["code_rome"], courtes["description_courte"]))
+
 lignes = []
 numero = 1
 for _, metier in rome_jobs.iterrows():   # on passe sur chaque métier, une ligne à la fois
-    # Description = définition ROME + les autres noms du métier (pour aider SBERT)
-    description = metier["description"]
-    if metier["appellations"] != "":
-        autres_noms = metier["appellations"].replace(";", ", ")
-        description = description.rstrip(". ") + ". Aussi appelé : " + autres_noms + "."
-
     lignes.append({
         "job_id": "J" + str(numero).zfill(2),   # J01, J02, ... J14
         "title": metier["title"],
-        "description": description,
+        "description": description_de[metier["code_rome"]],
         "rome_code": metier["code_rome"],
     })
     numero = numero + 1
@@ -67,7 +69,6 @@ metiers = pd.DataFrame(lignes)
 
 # Dictionnaire code ROME -> job_id (ex. "M1419" -> "J01"), utilisé à l'étape 4
 code_vers_job = dict(zip(metiers["rome_code"], metiers["job_id"]))
-
 
 
 # ---------- 4. Les liens métier -> compétence ----------
