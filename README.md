@@ -1,26 +1,96 @@
-# Reco métiers : analyse sémantique
+# Reco métiers · Du récit aux métiers de la donnée
 
-Projet ECE ING5 Data & IA 2026-27 (Big Data & Data Science). Application Streamlit qui lit des réponses en langage naturel, les compare sémantiquement à un référentiel de compétences et de métiers, puis recommande les 3 métiers les plus proches avec une explication. Le moteur NLP fonctionne sans LLM ni API externe.
+Projet ECE ING5 Data & IA 2026–2027.
 
-**État : phase 1.** L'application tourne de bout en bout avec un mini-référentiel d'exemple (mentionné `EXEMPLE`) et des similarités factices. Chacun remplace ensuite son module sans bloquer les autres.
+Reco métiers aide à explorer les métiers de la donnée à partir d’une
+expérience racontée avec ses propres mots. Un stage, un projet scolaire
+ou une activité associative peut servir de point de départ. L’application
+propose jusqu’à trois pistes et explique les éléments qui les ont motivées.
 
-**Suivi : ce qui est fait, ce qu'il reste à faire par personne et les décisions ouvertes sont dans [`docs/avancement.md`](docs/avancement.md).**
+Le référentiel de l’application rassemble **14 métiers et 70 compétences
+réparties en six familles**, à partir du ROME 4.0 de France Travail.
 
-## Installation
+**État de la version présentée.** Le parcours Streamlit est disponible
+avec le référentiel ROME. Les similarités sont simulées dans cette
+version de démonstration.
+
+![Page d’accueil de Reco métiers et accès au questionnaire](docs/images/accueil.png)
+
+## Lancer l’application en local
+
+Ouvrez un terminal à la racine du dépôt, dans le dossier qui contient
+`README.md` et `requirements.txt`.
+
+### Première installation
+
+Sur macOS ou Linux :
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate        # Windows ; sous Linux/macOS : source .venv/bin/activate
-pip install -r requirements.txt
-nbstripout --install          # une fois par clone : nettoie les notebooks avant commit
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## Lancement
+Sur Windows, dans PowerShell :
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Pour contribuer aux notebooks, exécutez `nbstripout --install` une fois
+par clone.
+
+### Démarrer Streamlit
+
+Avec l’environnement activé, lancez :
 
 ```bash
-streamlit run app/Accueil.py
-pytest
+python -m streamlit run app/Accueil.py
 ```
+
+Si le navigateur ne s’ouvre pas automatiquement, ouvrez l’adresse
+**Local URL** affichée dans le terminal, généralement
+[http://localhost:8501](http://localhost:8501). Pour arrêter l’application,
+appuyez sur **Ctrl+C** dans le terminal. À la prochaine utilisation,
+réactivez l’environnement et relancez Streamlit.
+
+### Essayer le questionnaire
+
+Décrivez ce que vous avez fait et le résultat obtenu. Par exemple,
+« En magasin, j’ai créé un tableau pour suivre les ruptures de stock
+et présenté un bilan chaque semaine à l’équipe. »
+
+La page **Résultats** affiche les pistes de métiers, leurs scores et
+les rapprochements qui les expliquent. Les métiers et les scores peuvent
+être téléchargés en JSON.
+
+![Pistes de métiers, scores et justifications dans Streamlit](docs/images/resultats.png)
+
+## Comment les pistes sont calculées
+
+Le traitement automatique du langage (NLP) rapproche les passages du
+récit des descriptions de compétences. Dans le moteur réel, la
+similarité cosinus mesure la proximité de leurs représentations
+numériques. Le moteur combine ensuite la **couverture** des compétences
+du métier, pondérées selon leur importance, et l’**affinité** du profil
+avec ce métier.
+
+La page **Transparence** affiche les formules et un exemple de calcul.
+La page **Référentiel** permet de consulter les fiches métiers, les
+compétences et la provenance des données.
+
+![Formules et exemple chiffré sur la page Transparence](docs/images/transparence.png)
+
+## Tests et suivi
+
+```bash
+python -m pytest -q
+```
+
+Le [suivi du projet](docs/avancement.md) rassemble l’avancement de
+l’équipe et les décisions ouvertes.
 
 ## Équipe et branches
 
@@ -45,7 +115,7 @@ L'application lit des réponses en langage naturel, les compare sémantiquement 
 
 - **Exigences du sujet couvertes** : questionnaire mixte (ouvert, Likert, guidé, cases à cocher), référentiel documenté, pipeline NLP (embeddings + cosinus), scoring justifié, score de couverture par bloc, top 3 expliqué, visualisations (radar, barres, carte de similarité).
 - **Hors périmètre obligatoire** : LLM, RAG, chatbot, agents (bonus A à E). Le moteur doit fonctionner sans eux.
-- **Livrables Boostcamp** : repo avec notebooks commentés, documentation, support de présentation. Chaque membre présente une partie (évaluation individuelle). La présentation expose aussi les difficultés rencontrées et leur résolution (docs/journal\_difficultes.md).
+- **Livrables Boostcamp** : repo avec notebooks commentés, documentation, support de présentation. Chaque membre présente une partie (évaluation individuelle). La présentation expose aussi les difficultés rencontrées et leur résolution (`docs/journal_difficultes.md`).
 - **Date limite** : non indiquée dans le sujet, à confirmer en cours.
 
 ## Architecture globale
@@ -72,7 +142,7 @@ Le flux va du questionnaire au classement en six étapes, chacune portée par un
 
 ## Référentiel de données
 
-Quatre CSV dans `data/reference/` : les blocs, les compétences, les métiers, et le lien pondéré entre métiers et compétences.
+Quatre CSV dans `data/reference/` regroupent les blocs, les compétences, les métiers et les liens pondérés entre métiers et compétences.
 
 | Fichier | Colonnes |
 | --- | --- |
@@ -110,7 +180,7 @@ Les questions sont décrites dans `data/questionnaire.json` (identifiant, type, 
 
 La maquette montre les six sections sur une seule page, avec trois questions ouvertes (projet, goûts, sujet appris seul). Il n'y a pas d'étape de validation séparée : le bouton « Analyser mon profil » termine le questionnaire.
 
-Format d'une réponse enregistrée :
+Exemple de réponse enregistrée dans la maquette initiale :
 
 ```json
 {
@@ -144,7 +214,7 @@ Pour justifier le choix du modèle, comparer trois approches sur les mêmes prof
 
 ## Scoring
 
-Le score d'un métier combine une couverture compétence par compétence et une affinité globale. Les valeurs numériques ci-dessous sont des points de départ à calibrer, pas des résultats.
+Le score d'un métier combine une couverture compétence par compétence et une affinité globale. Les valeurs numériques ci-dessous sont des points de départ à calibrer.
 
 **1. Similarité brute d'une compétence** : la meilleure preuve parmi tous les segments `u_k` du profil.
 
@@ -152,7 +222,7 @@ Le score d'un métier combine une couverture compétence par compétence et une 
 sim(c) = \max_k \cos\big(e(u_k),\, e(c)\big)
 ```
 
-**2. Calibration.** Les cosinus SBERT se concentrent rarement au-dessus de 0.6 : on les étire entre deux seuils (départ : τ\_bas = 0.25, τ\_haut = 0.75).
+**2. Calibration.** Les cosinus SBERT se concentrent rarement au-dessus de 0.6 : on les étire entre deux seuils (départ : τ_bas = 0.25, τ_haut = 0.75).
 
 ```latex
 s'(c) = \mathrm{clip}\left(\frac{sim(c) - \tau_{bas}}{\tau_{haut} - \tau_{bas}},\, 0,\, 1\right)
@@ -160,7 +230,7 @@ s'(c) = \mathrm{clip}\left(\frac{sim(c) - \tau_{bas}}{\tau_{haut} - \tau_{bas}},
 
 **3. Cases à cocher.** Un outil coché impose un plancher s'(c) ≥ κ (départ : 0.6), car une auto-déclaration est moins fiable qu'une preuve en texte libre.
 
-**4. Score de bloc** (radar et barres) : moyenne des s'(c) du bloc, mélangée à l'auto-évaluation Likert L\_b (1 à 5), avec λ = 0.2.
+**4. Score de bloc** (radar et barres) : moyenne des s'(c) du bloc, mélangée à l'auto-évaluation Likert L_b (1 à 5), avec λ = 0.2.
 
 ```latex
 B_b = (1-\lambda)\,\overline{s'}_{c \in b} + \lambda\,\frac{L_b - 1}{4}
@@ -172,15 +242,15 @@ B_b = (1-\lambda)\,\overline{s'}_{c \in b} + \lambda\,\frac{L_b - 1}{4}
 Couv_j = \frac{\sum_c w_{jc}\, s'(c)}{\sum_c w_{jc}}
 ```
 
-**6. Score final**, avec l'affinité globale Aff\_j (similarité entre tout le texte et la description du métier, calibrée de la même façon, avec ses propres seuils si sa distribution diffère) et α = 0.70 au départ.
+**6. Score final**, avec l'affinité globale Aff_j (similarité entre tout le texte et la description du métier, calibrée de la même façon, avec ses propres seuils si sa distribution diffère) et α = 0.70 au départ.
 
 ```latex
 Score_j = \alpha\, Couv_j + (1-\alpha)\, Aff_j
 ```
 
-Niveaux affichés : fort ≥ 0.65, moyen de 0.40 à 0.64, faible < 0.40. Les préférences (secteur, type de poste) filtrent ou départagent après le score, avec un bonus de 0.05 au plus (paramètre PREF\_BONUS, exposé par métier dans la sortie du moteur).
+Niveaux affichés : fort ≥ 0.65, moyen de 0.40 à 0.64, faible < 0.40. Les préférences (secteur, type de poste) filtrent ou départagent après le score, avec un bonus de 0.05 au plus (paramètre `PREF_BONUS`, exposé par métier dans la sortie du moteur).
 
-7. Couverture globale (carte « Couverture globale » de la page Résultats) : moyenne pondérée des scores de bloc, avec W\_b = 1 par défaut (blocs de même importance). Exemple de la maquette : (0.80 + 0.78 + 0.66 + 0.52 + 0.40 + 0.30) / 6 = 0.58.
+**7. Couverture globale** (carte « Couverture globale » de la page Résultats) : moyenne pondérée des scores de bloc, avec W_b = 1 par défaut (blocs de même importance). Exemple de la maquette : (0.80 + 0.78 + 0.66 + 0.52 + 0.40 + 0.30) / 6 = 0.58.
 
 ```latex
 Couv_{globale} = \frac{\sum_b W_b\, B_b}{\sum_b W_b}
@@ -197,15 +267,15 @@ Couv_{globale} = \frac{\sum_b W_b\, B_b}{\sum_b W_b}
 | Pilotage de projet | 1 | 0.26 | 0.26 |
 | Conteneurisation | 1 | 0.00 | 0.00 |
 
-Couverture = 8.36 / 11 = 0.76. Avec une affinité de 0.64 : score = 0.70 × 0.76 + 0.30 × 0.64 = 0.72.
+Couverture = 8.36 / 11 = 0.76. Avec une affinité de 0.64, le score vaut 0.70 × 0.76 + 0.30 × 0.64 = 0.72.
 
-**Calibration des seuils (méthode proposée)** : annoter à la main une cinquantaine de paires phrase / compétence (pertinente ou non). τ\_bas = percentile 90 des similarités des paires non pertinentes. τ\_haut = médiane des similarités des paires pertinentes. Puis tester la sensibilité : α dans {0.5, 0.7, 0.9} et chaque seuil ± 0.1, et vérifier si le top 3 change.
+**Calibration des seuils (méthode proposée)** : annoter à la main une cinquantaine de paires phrase / compétence (pertinente ou non). τ_bas = percentile 90 des similarités des paires non pertinentes. τ_haut = médiane des similarités des paires pertinentes. Puis tester la sensibilité : α dans {0.5, 0.7, 0.9} et chaque seuil ± 0.1, et vérifier si le top 3 change.
 
 ## Recommandation et explications
 
 Le top 3 est trié par `Score_j`. En cas d'égalité à 0.02 près, le métier qui couvre le mieux ses compétences d'importance 3 passe devant. Chaque recommandation expose : le score, la couverture, l'affinité, les deux blocs les plus forts, une ou deux lacunes (compétences d'importance ≥ 2 avec s' < 0.30) et les preuves (segment, compétence, similarité).
 
-**Explication par gabarit, sans modèle génératif** :
+**Explication par gabarit, sans modèle génératif**
 
 ```text
 Recommandé parce que votre phrase « {segment} » est proche de
@@ -215,7 +285,7 @@ Recommandé parce que votre phrase « {segment} » est proche de
 
 **Synthèse du profil** : une phrase générée de la même façon à partir des blocs forts (≥ 0.65), moyens et faibles.
 
-**Garde-fou** : si le meilleur score est inférieur à 0.35, ou si aucune similarité ne dépasse τ\_bas, l'application affiche « profil insuffisamment documenté » et invite à compléter le questionnaire, sans recommandation forcée (seuil de départ, à calibrer).
+**Garde-fou** : si le meilleur score est inférieur à 0.35, ou si aucune similarité ne dépasse τ_bas, l'application affiche « profil insuffisamment documenté » et invite à compléter le questionnaire, sans recommandation forcée (seuil de départ, à calibrer).
 
 **Contrat de sortie du moteur** (le même dictionnaire alimente l'interface, les graphiques et le notebook) :
 
@@ -253,7 +323,7 @@ Trois écrans sont maquettés dans le canvas « Maquette Streamlit » : Question
 
 - État partagé entre pages : `st.session_state["answers"]` et `st.session_state["results"]`.
 - Le modèle SBERT et les embeddings du référentiel se chargent une fois avec `st.cache_resource` et `st.cache_data`, sinon Streamlit les recharge à chaque interaction.
-- Les paramètres de la page Transparence (τ\_bas, τ\_haut, α) relancent seulement `scoring` et `recommend`, pas les embeddings.
+- Les paramètres de la page Transparence (τ_bas, τ_haut, α) relancent seulement `scoring` et `recommend`, pas les embeddings.
 - Thème (couleurs, police) dans `.streamlit/config.toml`.
 - Le questionnaire est généré à partir de `data/questionnaire.json`.
 - Chaque graphique a aussi sa valeur en texte (accessibilité et lisibilité en démo).
@@ -270,7 +340,7 @@ L'évaluation sert à prouver que l'analyse est sémantique et non lexicale, et 
 | Ablations | Utilité du Likert, de l'affinité globale (α = 1), des cases à cocher | Variation du classement |
 | Sensibilité | α dans {0.5, 0.7, 0.9}, seuils ± 0.1 | Le top 3 change-t-il ? |
 | Profil pauvre | Texte très court | Le garde-fou se déclenche |
-| Tests unitaires (`tests/`) | Identifiants uniques, clés étrangères valides, scores dans \[0, 1\], résultat déterministe | `pytest` |
+| Tests unitaires (`tests/`) | Identifiants uniques, clés étrangères valides, scores dans [0, 1], résultat déterministe | `pytest` |
 
 Les profils de test sont versionnés dans `data/test_profiles/` au même format que les réponses du questionnaire. Ils servent aussi de jeux de démo.
 
@@ -294,7 +364,10 @@ reco-metiers/
 │   └── sessions/ (ignoré par Git)
 ├── notebooks/ (01_referentiel, 02_nlp, 03_scoring, 04_evaluation)
 ├── tests/
-└── docs/ (conception, slides, journal_difficultes.md)
+└── docs/
+    ├── images/ (captures Streamlit)
+    ├── conception.md
+    └── journal_difficultes.md
 ```
 
 **Trois contrats d'interface, figés dès le jour 1** : le JSON des réponses (section Questionnaire), les quatre CSV du référentiel (section Référentiel), le dictionnaire de sortie du moteur (section Recommandation). Un changement de contrat se discute à quatre et se fait dans une PR dédiée.
@@ -318,7 +391,7 @@ Le découpage est en phases relatives, car la date limite n'est pas connue. Jalo
 | P3 | Scoring | Formules en fonctions, profils de test écrits | Calibration des seuils, explications par gabarit | Évaluation, ablations, sensibilité | Slides scoring et résultats |
 | P4 | Application | Squelette Streamlit, `questionnaire.json`, stockage, écrans avec données factices | Pages Résultats et Transparence | Branchement du moteur réel, graphiques, README | Démo, répétition, dépôt Boostcamp |
 
-P4 fait aussi la gestion du repo (fusions dans `dev`, `main` à jour). Chacun rédige les commentaires de notebook et les slides de sa partie, puis la présente à l'oral. Chacun consigne aussi ses difficultés et leur résolution dans docs/journal\_difficultes.md au fil de l'eau (le sujet demande de les présenter). L'extension LLM (bonus) n'est ouverte qu'après la phase 4, si le reste est fini.
+P4 fait aussi la gestion du repo (fusions dans `dev`, `main` à jour). Chacun rédige les commentaires de notebook et les slides de sa partie, puis la présente à l'oral. Chacun consigne aussi ses difficultés et leur résolution dans `docs/journal_difficultes.md` au fil de l'eau (le sujet demande de les présenter). L'extension LLM (bonus) n'est ouverte qu'après la phase 4, si le reste est fini.
 
 ## Risques et points à valider
 

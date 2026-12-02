@@ -71,13 +71,22 @@ def test_calibration():
 
 def test_build_answers_respecte_le_contrat():
     q = storage.load_questionnaire()
-    values = {"profile.niveau": "Bac+5", "profile.experience_annees": 1, "likert.nlp": 2,
-              "tools.outils": ["Python", "SQL"], "open.q_projet": "Texte.",
-              "guided.tokenisation": "oui", "guided.tokenisation.detail": "Détail",
-              "preferences.secteur": ["télécom"]}
+    # Les clés simulées suivent les identifiants du nouveau questionnaire.
+    values = {
+        "profile.niveau": "Bac+5",
+        "profile.experience_annees": 1,
+        "likert.ingenierie_donnees": 2,
+        "tools.outils": ["Python", "SQL"],
+        "open.q_projet": "Texte.",
+        "guided.classification_textes": "oui",
+        "guided.classification_textes.detail": "Détail",
+        "preferences.secteur": ["télécom"],
+    }
     answers = storage.build_answers(q, values)
     assert answers["tools"] == ["Python", "SQL"]
-    assert answers["guided"] == {"tokenisation": {"reponse": "oui", "detail": "Détail"}}
+    assert answers["guided"] == {
+        "classification_textes": {"reponse": "oui", "detail": "Détail"},
+    }
     assert answers["open"] == {"q_projet": "Texte."}
     assert set(answers) == {"session_id", "profile", "likert", "tools", "open", "guided", "preferences"}
 
