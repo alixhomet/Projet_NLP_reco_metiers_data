@@ -4,6 +4,7 @@ import sys
 import types
 
 import numpy as np
+import pytest
 
 from src import config, embeddings
 from src.data_loader import load_reference
@@ -90,6 +91,19 @@ def test_get_model_charge_le_modele_une_seule_fois(monkeypatch):
     assert embeddings.get_model() is embeddings.get_model()
     assert len(charges) == 1
     embeddings.get_model.cache_clear()  # ne laisse pas le faux modèle en mémoire aux autres tests
+
+
+def test_descriptions_du_referentiel_tiennent_dans_le_modele():
+    """SBERT ignore sans erreur tout ce qui dépasse 128 tokens : une description trop longue
+    doit faire échouer les tests. Seul le tokeniseur est chargé, pas le modèle."""
+    transformers = pytest.importorskip("transformers")
+    tok = transformers.AutoTokenizer.from_pretrained(f"sentence-transformers/{config.MODEL_NAME}")
+    refs = load_reference()
+    trop_longues = [(identifiant, n)
+                    for table, cle in (("jobs", "job_id"), ("competencies", "competency_id"))
+                    for identifiant, texte in zip(refs[table][cle], refs[table]["description"])
+                    if (n := len(tok(texte)["input_ids"])) > 128]  # max_seq_length du modèle
+    assert not trop_longues, f"descriptions à raccourcir (identifiant, tokens) : {trop_longues}"
 
 
 def test_tfidf_meme_interface_et_norme_1():
