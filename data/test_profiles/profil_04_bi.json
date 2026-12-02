@@ -1,0 +1,49 @@
+{
+  "session_id": "test_04",
+  "profile": {
+    "niveau": "Bac+3",
+    "experience_annees": 3
+  },
+  "likert": {
+    "stats": 3,
+    "ml": 1,
+    "nlp": 1,
+    "python": 2,
+    "gestion_projet": 3,
+    "cloud": 2
+  },
+  "tools": [
+    "SQL",
+    "Excel",
+    "Power BI",
+    "Jira"
+  ],
+  "open": {
+    "q_projet": "J'ai conçu des tableaux de bord Power BI pour suivre les indicateurs de performance commerciale, et j'envoie chaque mois un reporting à la direction. J'ai défini avec les équipes les indicateurs à suivre et je leur ai montré comment lire les graphiques.",
+    "q_gout": "J'aime transformer des chiffres en recommandations utiles pour ceux qui décident, suivre l'évolution des indicateurs et comprendre pourquoi une tendance change.",
+    "q_appris": "J'ai appris à écrire des mesures DAX et à alléger mes modèles de données pour que les rapports s'ouvrent plus vite. J'ai ensuite formé deux collègues à ces méthodes."
+  },
+  "guided": {
+    "tokenisation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "finance",
+      "conseil"
+    ],
+    "type_poste": [
+      "analyse"
+    ]
+  }
+}

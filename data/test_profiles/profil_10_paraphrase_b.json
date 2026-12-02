@@ -1,0 +1,49 @@
+{
+  "session_id": "test_10",
+  "profile": {
+    "niveau": "Bac+3",
+    "experience_annees": 6
+  },
+  "likert": {
+    "stats": 2,
+    "ml": 1,
+    "nlp": 1,
+    "python": 3,
+    "gestion_projet": 3,
+    "cloud": 3
+  },
+  "tools": [
+    "SQL",
+    "Git",
+    "AWS",
+    "Python"
+  ],
+  "open": {
+    "q_projet": "J'étais responsable du bon fonctionnement d'une base de données PostgreSQL en environnement de production, utilisée par toutes les applications de la société. Des copies de sauvegarde étaient réalisées chaque jour, j'avais rédigé une procédure de reprise en cas de panne, et j'ai réduit le temps des requêtes trop lentes en créant des index.",
+    "q_gout": "Ce qui me plaît, c'est de veiller à ce que les bases restent accessibles, performantes et protégées, et d'aider les équipes de développement lorsqu'une requête ne marche pas bien.",
+    "q_appris": "Récemment, j'ai étudié par moi-même comment synchroniser deux serveurs de base de données afin que le service continue de fonctionner en cas de défaillance."
+  },
+  "guided": {
+    "tokenisation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "oui",
+      "detail": "J'ai transféré une base vers un serveur hébergé sur AWS et revu les autorisations des utilisateurs."
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "télécom",
+      "industrie"
+    ],
+    "type_poste": [
+      "ingénierie"
+    ]
+  }
+}

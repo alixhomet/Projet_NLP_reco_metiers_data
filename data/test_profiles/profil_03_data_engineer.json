@@ -1,0 +1,51 @@
+{
+  "session_id": "test_03",
+  "profile": {
+    "niveau": "Bac+5",
+    "experience_annees": 4
+  },
+  "likert": {
+    "stats": 3,
+    "ml": 2,
+    "nlp": 1,
+    "python": 5,
+    "gestion_projet": 4,
+    "cloud": 4
+  },
+  "tools": [
+    "Python",
+    "SQL",
+    "Git",
+    "Docker",
+    "AWS",
+    "Jira"
+  ],
+  "open": {
+    "q_projet": "J'ai conçu un pipeline qui récupère chaque nuit les données de plusieurs applications et les charge dans l'entrepôt de données de l'entreprise. J'ai dessiné le schéma des tables, programmé les traitements avec Airflow et écrit des tests automatiques pour vérifier chaque chargement. Je travaillais en sprints avec les analystes pour comprendre leurs besoins.",
+    "q_gout": "Ce qui me plaît, c'est de rendre les données fiables et disponibles pour les équipes qui les exploitent, et d'optimiser les traitements quand les volumes augmentent.",
+    "q_appris": "J'ai appris seul à utiliser Spark pour traiter plusieurs téraoctets de données de façon distribuée. Je me suis aussi renseigné sur les règles du RGPD pour savoir quelles données on a le droit de conserver."
+  },
+  "guided": {
+    "tokenisation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "oui",
+      "detail": "J'ai déployé mes pipelines sur AWS dans des conteneurs Docker, avec une intégration continue pour les mises en production."
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "télécom",
+      "industrie"
+    ],
+    "type_poste": [
+      "ingénierie"
+    ]
+  }
+}

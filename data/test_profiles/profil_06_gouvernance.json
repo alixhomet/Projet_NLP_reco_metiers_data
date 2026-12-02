@@ -1,0 +1,47 @@
+{
+  "session_id": "test_06",
+  "profile": {
+    "niveau": "Bac+5",
+    "experience_annees": 5
+  },
+  "likert": {
+    "stats": 2,
+    "ml": 1,
+    "nlp": 1,
+    "python": 1,
+    "gestion_projet": 4,
+    "cloud": 2
+  },
+  "tools": [
+    "Excel",
+    "Jira"
+  ],
+  "open": {
+    "q_projet": "J'ai contrôlé que chaque traitement de données personnelles de mon entreprise avait une base légale et je tiens à jour le registre des traitements. J'ai aussi géré une fuite de données : j'ai coordonné la réponse interne et prévenu la CNIL dans le délai imposé.",
+    "q_gout": "J'aime conseiller les équipes sur le respect du RGPD, mener des audits et sensibiliser les salariés à la protection des données.",
+    "q_appris": "J'ai appris à réaliser une analyse d'impact sur la protection des données en lisant les guides de la CNIL et en suivant une formation certifiante."
+  },
+  "guided": {
+    "tokenisation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "santé",
+      "finance"
+    ],
+    "type_poste": [
+      "management"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "session_id": "test_09",
+  "profile": {
+    "niveau": "Bac+3",
+    "experience_annees": 6
+  },
+  "likert": {
+    "stats": 2,
+    "ml": 1,
+    "nlp": 1,
+    "python": 3,
+    "gestion_projet": 3,
+    "cloud": 3
+  },
+  "tools": [
+    "SQL",
+    "Git",
+    "AWS",
+    "Python"
+  ],
+  "open": {
+    "q_projet": "J'ai administré une base PostgreSQL en production pour l'ensemble des applications de l'entreprise. J'ai mis en place des sauvegardes quotidiennes et un plan de reprise après incident, et j'ai accéléré les requêtes lentes grâce à des index.",
+    "q_gout": "J'aime garantir que les bases soient disponibles, rapides et sécurisées, et dépanner les développeurs quand une requête pose problème.",
+    "q_appris": "J'ai appris tout seul à configurer la réplication entre deux serveurs pour assurer la continuité du service."
+  },
+  "guided": {
+    "tokenisation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "oui",
+      "detail": "J'ai migré une base vers un serveur cloud AWS et mis à jour les droits d'accès des utilisateurs."
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "télécom",
+      "industrie"
+    ],
+    "type_poste": [
+      "ingénierie"
+    ]
+  }
+}
