@@ -7,10 +7,10 @@
   "likert": {
     "stats": 1,
     "ml": 1,
-    "nlp": 1,
-    "python": 1,
-    "gestion_projet": 1,
-    "cloud": 1
+    "ingenierie_donnees": 1,
+    "bi": 1,
+    "gouvernance": 1,
+    "gestion_projet": 1
   },
   "tools": [
     "Excel"
@@ -21,7 +21,7 @@
     "q_appris": "Rien de particulier."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -30,6 +30,10 @@
       "detail": ""
     },
     "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
       "reponse": "non",
       "detail": ""
     }

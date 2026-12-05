@@ -7,17 +7,16 @@
   "likert": {
     "stats": 4,
     "ml": 5,
-    "nlp": 4,
-    "python": 5,
-    "gestion_projet": 3,
-    "cloud": 3
+    "ingenierie_donnees": 3,
+    "bi": 2,
+    "gouvernance": 2,
+    "gestion_projet": 3
   },
   "tools": [
     "Python",
     "pandas",
     "scikit-learn",
     "PyTorch",
-    "spaCy",
     "Git",
     "Docker"
   ],
@@ -27,9 +26,9 @@
     "q_appris": "J'ai appris à adapter un modèle de langage à un corpus spécialisé. Je suis aussi les nouveautés du domaine grâce aux publications et aux conférences."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "oui",
-      "detail": "J'ai nettoyé des textes et je les ai découpés en unités avec spaCy avant d'entraîner un classifieur."
+      "detail": "J'ai défini les catégories, nettoyé les textes et entraîné un classifieur pour les trier automatiquement, puis j'ai vérifié le classement."
     },
     "deploiement": {
       "reponse": "oui",
@@ -38,6 +37,10 @@
     "evaluation": {
       "reponse": "oui",
       "detail": "J'ai mesuré la précision, le rappel et le F1-score, tracé la courbe ROC et utilisé la validation croisée."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
     }
   },
   "preferences": {

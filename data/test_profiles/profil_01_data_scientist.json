@@ -7,10 +7,10 @@
   "likert": {
     "stats": 5,
     "ml": 4,
-    "nlp": 2,
-    "python": 4,
-    "gestion_projet": 2,
-    "cloud": 1
+    "ingenierie_donnees": 3,
+    "bi": 2,
+    "gouvernance": 1,
+    "gestion_projet": 2
   },
   "tools": [
     "Python",
@@ -25,7 +25,7 @@
     "q_appris": "J'ai appris à entraîner et évaluer des modèles de machine learning avec Python et scikit-learn."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -36,10 +36,20 @@
     "evaluation": {
       "reponse": "oui",
       "detail": "J'ai utilisé la validation croisée, le F1-score, la précision, le rappel et la matrice de confusion."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
     }
   },
   "preferences": {
-    "secteur": ["finance", "industrie"],
-    "type_poste": ["analyse", "recherche"]
+    "secteur": [
+      "finance",
+      "industrie"
+    ],
+    "type_poste": [
+      "analyse",
+      "recherche"
+    ]
   }
 }

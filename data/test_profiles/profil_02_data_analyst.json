@@ -7,10 +7,10 @@
   "likert": {
     "stats": 4,
     "ml": 2,
-    "nlp": 1,
-    "python": 3,
-    "gestion_projet": 3,
-    "cloud": 1
+    "ingenierie_donnees": 3,
+    "bi": 4,
+    "gouvernance": 2,
+    "gestion_projet": 3
   },
   "tools": [
     "Python",
@@ -25,7 +25,7 @@
     "q_appris": "J'ai appris à utiliser pandas pour automatiser des analyses que je faisais à la main dans Excel. J'ai aussi utilisé un modèle de classification déjà prêt dans un outil, sans l'entraîner moi-même."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -34,6 +34,10 @@
       "detail": ""
     },
     "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
       "reponse": "non",
       "detail": ""
     }

@@ -7,10 +7,10 @@
   "likert": {
     "stats": 3,
     "ml": 2,
-    "nlp": 1,
-    "python": 5,
-    "gestion_projet": 4,
-    "cloud": 4
+    "ingenierie_donnees": 5,
+    "bi": 2,
+    "gouvernance": 2,
+    "gestion_projet": 4
   },
   "tools": [
     "Python",
@@ -26,15 +26,19 @@
     "q_appris": "J'ai appris seul à utiliser Spark pour traiter plusieurs téraoctets de données de façon distribuée. Je me suis aussi renseigné sur les règles du RGPD pour savoir quelles données on a le droit de conserver."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
     "deploiement": {
-      "reponse": "oui",
-      "detail": "J'ai déployé mes pipelines sur AWS dans des conteneurs Docker, avec une intégration continue pour les mises en production."
+      "reponse": "non",
+      "detail": ""
     },
     "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
       "reponse": "non",
       "detail": ""
     }

@@ -7,10 +7,10 @@
   "likert": {
     "stats": 2,
     "ml": 1,
-    "nlp": 1,
-    "python": 1,
-    "gestion_projet": 4,
-    "cloud": 2
+    "ingenierie_donnees": 2,
+    "bi": 1,
+    "gouvernance": 5,
+    "gestion_projet": 4
   },
   "tools": [
     "Excel",
@@ -22,7 +22,7 @@
     "q_appris": "J'ai appris à réaliser une analyse d'impact sur la protection des données en lisant les guides de la CNIL et en suivant une formation certifiante."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -33,6 +33,10 @@
     "evaluation": {
       "reponse": "non",
       "detail": ""
+    },
+    "rgpd": {
+      "reponse": "oui",
+      "detail": "J'ai vérifié que chaque traitement avait une base légale, tenu à jour le registre des traitements et coordonné la réponse à une fuite de données, avec notification à la CNIL dans le délai imposé."
     }
   },
   "preferences": {

@@ -7,10 +7,10 @@
   "likert": {
     "stats": 3,
     "ml": 1,
-    "nlp": 1,
-    "python": 2,
-    "gestion_projet": 3,
-    "cloud": 2
+    "ingenierie_donnees": 3,
+    "bi": 5,
+    "gouvernance": 2,
+    "gestion_projet": 3
   },
   "tools": [
     "SQL",
@@ -24,7 +24,7 @@
     "q_appris": "J'ai appris à écrire des mesures DAX et à alléger mes modèles de données pour que les rapports s'ouvrent plus vite. J'ai ensuite formé deux collègues à ces méthodes."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -33,6 +33,10 @@
       "detail": ""
     },
     "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
       "reponse": "non",
       "detail": ""
     }

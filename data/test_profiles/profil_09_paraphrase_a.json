@@ -7,10 +7,10 @@
   "likert": {
     "stats": 2,
     "ml": 1,
-    "nlp": 1,
-    "python": 3,
-    "gestion_projet": 3,
-    "cloud": 3
+    "ingenierie_donnees": 4,
+    "bi": 1,
+    "gouvernance": 3,
+    "gestion_projet": 3
   },
   "tools": [
     "SQL",
@@ -24,15 +24,19 @@
     "q_appris": "J'ai appris tout seul à configurer la réplication entre deux serveurs pour assurer la continuité du service."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
     "deploiement": {
-      "reponse": "oui",
-      "detail": "J'ai migré une base vers un serveur cloud AWS et mis à jour les droits d'accès des utilisateurs."
+      "reponse": "non",
+      "detail": ""
     },
     "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
       "reponse": "non",
       "detail": ""
     }

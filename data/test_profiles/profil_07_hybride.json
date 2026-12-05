@@ -7,10 +7,10 @@
   "likert": {
     "stats": 4,
     "ml": 3,
-    "nlp": 1,
-    "python": 4,
-    "gestion_projet": 3,
-    "cloud": 1
+    "ingenierie_donnees": 3,
+    "bi": 4,
+    "gouvernance": 1,
+    "gestion_projet": 3
   },
   "tools": [
     "Python",
@@ -27,7 +27,7 @@
     "q_appris": "J'ai appris à comparer plusieurs réglages de mes modèles avec une recherche par grille, et à représenter les résultats avec Power BI."
   },
   "guided": {
-    "tokenisation": {
+    "classification_textes": {
       "reponse": "non",
       "detail": ""
     },
@@ -38,6 +38,10 @@
     "evaluation": {
       "reponse": "oui",
       "detail": "J'ai calculé l'erreur quadratique moyenne des prévisions et utilisé la validation croisée pour comparer les modèles."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
     }
   },
   "preferences": {
