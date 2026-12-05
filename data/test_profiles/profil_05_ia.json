@@ -1,0 +1,56 @@
+{
+  "session_id": "test_05",
+  "profile": {
+    "niveau": "Bac+5",
+    "experience_annees": 3
+  },
+  "likert": {
+    "stats": 4,
+    "ml": 5,
+    "ingenierie_donnees": 3,
+    "bi": 2,
+    "gouvernance": 2,
+    "gestion_projet": 3
+  },
+  "tools": [
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "PyTorch",
+    "Git",
+    "Docker"
+  ],
+  "open": {
+    "q_projet": "J'ai développé un réseau de neurones avec PyTorch pour reconnaître automatiquement des pièces défectueuses sur des photos de chaîne de production. J'ai comparé plusieurs architectures, réglé les hyperparamètres pour gagner en précision, vérifié que le modèle ne favorisait pas certains types de pièces, puis documenté le code et relu celui de mes collègues.",
+    "q_gout": "J'aime concevoir et améliorer des algorithmes d'apprentissage, lire des articles de recherche récents et tester de nouvelles méthodes sur mes propres données.",
+    "q_appris": "J'ai appris à adapter un modèle de langage à un corpus spécialisé. Je suis aussi les nouveautés du domaine grâce aux publications et aux conférences."
+  },
+  "guided": {
+    "classification_textes": {
+      "reponse": "oui",
+      "detail": "J'ai défini les catégories, nettoyé les textes et entraîné un classifieur pour les trier automatiquement, puis j'ai vérifié le classement."
+    },
+    "deploiement": {
+      "reponse": "oui",
+      "detail": "J'ai mis un modèle en ligne derrière une API, dans un conteneur Docker."
+    },
+    "evaluation": {
+      "reponse": "oui",
+      "detail": "J'ai mesuré la précision, le rappel et le F1-score, tracé la courbe ROC et utilisé la validation croisée."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "industrie",
+      "santé"
+    ],
+    "type_poste": [
+      "recherche",
+      "ingénierie"
+    ]
+  }
+}

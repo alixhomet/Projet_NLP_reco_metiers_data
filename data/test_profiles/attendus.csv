@@ -1,0 +1,11 @@
+fichier,session_id,metier_attendu,titre_attendu,metiers_acceptables,top3_doit_contenir,bloc_dominant,type_test,commentaire
+profil_01_data_scientist.json,test_01,J02,Data Scientist,J04,J02,B02,cas_nominal,"Profil fourni : classification (churn), évaluation complète, peu de cloud/NLP. Frontière avec J04 et J01."
+profil_02_data_analyst.json,test_02,J01,Data Analyst,J09,J01,B01,cas_nominal,Exploration SQL/pandas + restitution. Piège négation : « modèle déjà prêt sans l'entraîner » ne doit pas valider C14.
+profil_03_data_engineer.json,test_03,J03,Data Engineer,J11;J12,J03,B03,cas_nominal,"Pipeline, entrepôt, Airflow, Docker/AWS, Spark. Voisins attendus : J11, J12, J08 (inclusion de compétences)."
+profil_04_bi.json,test_04,J09,Analyste BI,J10;J08,J09,B04,cas_nominal,"Tableaux de bord, reporting mensuel, indicateurs, formation d'utilisateurs. Confusion possible J08/J10/J01."
+profil_05_ia.json,test_05,J04,Ingénieur IA / Machine Learning,J05,J04,B02,cas_nominal,"PyTorch, hyperparamètres, biais, documentation, veille, déploiement API. Pas d'embarqué : J05 acceptable en famille seulement."
+profil_06_gouvernance.json,test_06,J14,Délégué à la protection des données (DPO),J13,J14,B05,cas_nominal,"RGPD, registre, fuite de données/CNIL, AIPD, sensibilisation. Profil sans aucun outil technique."
+profil_07_hybride.json,test_07,J01,Data Analyst,J02,J01;J02,B01,cas_hybride,À cheval sur J01 et J02 : les deux doivent figurer dans le top 3 ; top 1 = l'un des deux.
+profil_08_pauvre.json,test_08,AUCUN,,,,,cas_limite,"Réponses vides ou hors sujet, Likert à 1. Attendu : couverture globale très faible, aucun métier avec couverture élevée, pas de recommandation affirmée."
+profil_09_paraphrase_a.json,test_09,J12,Administrateur bases de données,J11,J12,B03,paraphrase,"Version A : vocabulaire de référence. Mêmes faits, outils, Likert que le profil 10."
+profil_10_paraphrase_b.json,test_10,J12,Administrateur bases de données,J11,J12,B03,paraphrase,"Version B : mêmes faits reformulés. Attendu : même top 1 que profil_09 et couvertures par métier proches (écart absolu < 0,05)."
