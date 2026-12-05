@@ -6,4 +6,6 @@ plotly==7.1.0
 pytest==9.2.0
 nbstripout==0.9.1
 scikit-learn==1.9.1
-# À ajouter par P2 (PR dédiée) une fois testés : sentence-transformers, scikit-learn
+# P2 : testés avec Python 3.14.3 (torch CPU), 2026-12-01
+sentence-transformers==6.3.0
+torch==2.15.0
