@@ -1,0 +1,54 @@
+{
+  "session_id": "test_02",
+  "profile": {
+    "niveau": "Bac+3",
+    "experience_annees": 3
+  },
+  "likert": {
+    "stats": 4,
+    "ml": 2,
+    "ingenierie_donnees": 3,
+    "bi": 4,
+    "gouvernance": 2,
+    "gestion_projet": 3
+  },
+  "tools": [
+    "Python",
+    "SQL",
+    "pandas",
+    "Excel",
+    "Power BI"
+  ],
+  "open": {
+    "q_projet": "J'ai analysé pendant plusieurs mois les ventes de notre réseau de magasins à partir de requêtes SQL. J'ai repéré les régions où l'activité baissait, cherché les causes avec des croisements de données, puis présenté mes conclusions au responsable commercial avec un tableau de bord simple.",
+    "q_gout": "J'aime explorer un jeu de données pour comprendre ce qui se passe, repérer les valeurs étranges et expliquer clairement mes résultats à des collègues qui ne sont pas techniciens.",
+    "q_appris": "J'ai appris à utiliser pandas pour automatiser des analyses que je faisais à la main dans Excel. J'ai aussi utilisé un modèle de classification déjà prêt dans un outil, sans l'entraîner moi-même."
+  },
+  "guided": {
+    "classification_textes": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "finance",
+      "conseil"
+    ],
+    "type_poste": [
+      "analyse"
+    ]
+  }
+}

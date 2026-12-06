@@ -1,0 +1,45 @@
+{
+  "session_id": "test_08",
+  "profile": {
+    "niveau": "Bac+2",
+    "experience_annees": 0
+  },
+  "likert": {
+    "stats": 1,
+    "ml": 1,
+    "ingenierie_donnees": 1,
+    "bi": 1,
+    "gouvernance": 1,
+    "gestion_projet": 1
+  },
+  "tools": [
+    "Excel"
+  ],
+  "open": {
+    "q_projet": "J'ai fait un petit exposé à l'école.",
+    "q_gout": "Je ne sais pas trop, j'aime bien l'informatique.",
+    "q_appris": "Rien de particulier."
+  },
+  "guided": {
+    "classification_textes": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [],
+    "type_poste": []
+  }
+}

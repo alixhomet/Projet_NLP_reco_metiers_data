@@ -1,0 +1,55 @@
+{
+  "session_id": "test_01",
+  "profile": {
+    "niveau": "Bac+5",
+    "experience_annees": 1
+  },
+  "likert": {
+    "stats": 5,
+    "ml": 4,
+    "ingenierie_donnees": 3,
+    "bi": 2,
+    "gouvernance": 1,
+    "gestion_projet": 2
+  },
+  "tools": [
+    "Python",
+    "SQL",
+    "pandas",
+    "scikit-learn",
+    "Git"
+  ],
+  "open": {
+    "q_projet": "J'ai développé un modèle de classification pour prédire le départ des clients d'une entreprise.",
+    "q_gout": "J'aime analyser des données et construire des modèles prédictifs.",
+    "q_appris": "J'ai appris à entraîner et évaluer des modèles de machine learning avec Python et scikit-learn."
+  },
+  "guided": {
+    "classification_textes": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "oui",
+      "detail": "J'ai utilisé la validation croisée, le F1-score, la précision, le rappel et la matrice de confusion."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "finance",
+      "industrie"
+    ],
+    "type_poste": [
+      "analyse",
+      "recherche"
+    ]
+  }
+}
