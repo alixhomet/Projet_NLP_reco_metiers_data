@@ -1,7 +1,7 @@
 # Reco métiers · Du récit aux métiers de la donnée
 
-**Projet NLP — ECE ING5 Data & IA, 2026–2027**  
-**Équipe — Alix, Pia, Jacky et Harisoa**
+**Projet NLP — ECE ING5 Data & IA, 2026–2027 - Groupe 2**  
+**Groupe — Alix Monouryhomet, Pia Ayrivié, Jacky Siewe et Harisoa Randrianasolo**
 
 ## Présentation du projet
 
@@ -68,6 +68,12 @@ La page **Transparence** affiche les formules, un exemple chiffré et les rappro
 
 ![Formules et exemple chiffré sur la page Transparence](docs/images/transparence.png)
 
+#### Quand aucune piste n’atteint le seuil
+
+Pour tester ce cas, nous avons relevé le seuil minimal de recommandation à **1,00**. L’application continue d’afficher les scores par famille de compétences et invite à compléter le récit.
+
+![Écran de résultats sans recommandation, avec les scores par famille](docs/images/resultats-sans-recommandation.png)
+
 ### 4. Explorer le référentiel
 
 Le référentiel rassemble **14 métiers, 70 compétences, 6 familles et 272 liens entre métiers et compétences**. Il a été construit à partir du **ROME 4.0, version 62**, publié par France Travail sous **Licence Ouverte**.
@@ -90,18 +96,6 @@ Le score de base combine les deux indicateurs :
 **Score = α × couverture + (1 − α) × affinité**
 
 Avec un poids de couverture de **0,70**, une couverture de **0,40** et une affinité de **0,60**, le score vaut **0,46**. Ces valeurs servent à illustrer la formule.
-
-## Contributions et étapes d’intégration
-
-| Étape | Responsable | Contribution |
-|---|---|---|
-| **P1 · Référentiel** | **Alix** | Extraction et sélection des données ROME, regroupement des compétences en six familles, pondération des liens métier–compétence et rédaction de descriptions courtes pour les métiers. |
-| **PR 2 et PR 4 · NLP** | **Pia** | Choix et configuration de SBERT, encodage des textes, mise en cache du référentiel et comparaison avec une approche TF-IDF. |
-| **PR 7 · Scoring et évaluation** | **Jacky** | Intégration de SBERT au scoring, calibration, constitution des profils de test et étude de l’effet des paramètres sur le classement. |
-| **4a · Questionnaire** | **Harisoa** | Alignement des questions sur les six familles du référentiel, ajout des questions sur la classification de textes et le RGPD, et test d’alignement avec les données. |
-| **4b · Interface Streamlit** | **Harisoa** | Refonte des pages, affichage des preuves et des scores, gestion du cas sans recommandation, export JSON et exploration du référentiel. |
-| **4c · Documentation** | **Harisoa** | Guide de lancement et captures du parcours. |
-| **PR 5 · Intégration applicative** | **Harisoa** | Validation du parcours Streamlit avec le moteur SBERT, désactivation du bandeau de démonstration et ajout du test d’intégration. |
 
 ## Validation et limites
 
