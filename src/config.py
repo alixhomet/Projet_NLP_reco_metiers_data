@@ -52,4 +52,4 @@ DEFAULT_PARAMS = {
 
 # Phase 1 : les similarités sont factices (pas de SBERT). P3 passe ce drapeau à False
 # quand le vrai moteur est branché ; les pages affichent un bandeau tant qu'il vaut True.
-PHASE1_FAKE_SCORES = True
+PHASE1_FAKE_SCORES = False
