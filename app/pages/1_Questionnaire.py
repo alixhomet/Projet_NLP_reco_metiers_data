@@ -15,13 +15,13 @@ st.set_page_config(
 CLE_RECIT = "open.q_projet"
 
 NIVEAUX = {
+    1: "1 — Je découvre cette activité",
+    2: "2 — Avec un accompagnement régulier",
+    3: "3 — Avec un peu d’aide",
+    4: "4 — En autonomie",
+    5: "5 — En autonomie, et je peux guider quelqu’un",
     "jamais_fait": "Je n’ai jamais fait cette activité",
     "ne_connait_pas": "Je ne connais pas assez cette activité pour me situer",
-    1: "J’ai commencé à découvrir cette activité",
-    2: "Je la réalise avec un accompagnement régulier",
-    3: "Je la réalise avec un peu d’aide",
-    4: "Je la réalise en autonomie",
-    5: "Je la réalise en autonomie et je peux guider quelqu’un",
 }
 
 ACTIVITES = {
@@ -280,8 +280,8 @@ with st.container(key="questionnaire_page"):
             st.subheader(TITRES_SECTIONS.get(section_id, section["title"]))
             if section_id == "likert":
                 st.caption(
-                    "Pour chaque activité, choisissez ce qui décrit "
-                    "le mieux votre expérience."
+                    "Pour chaque activité, choisissez le niveau de 1 à 5 "
+                    "qui correspond à votre expérience."
                 )
             elif section_id == "guided":
                 st.caption("Pour chaque « Oui », décrivez brièvement votre rôle.")
@@ -291,10 +291,9 @@ with st.container(key="questionnaire_page"):
 
     with st.container(key="questionnaire_envoi"):
         st.caption(
-    "Évitez les noms, coordonnées et informations confidentielles. "
-    "Pour lancer l’analyse, vos réponses sont enregistrées dans un fichier "
-    "sur la machine qui héberge l’application."
-)
+            "Pour lancer l’analyse, vos réponses sont enregistrées dans un fichier "
+            "sur la machine qui héberge l’application."
+        )
 
         if st.button("Découvrir mes pistes de métiers", type="primary"):
             valeurs = collecter_reponses(questionnaire)
