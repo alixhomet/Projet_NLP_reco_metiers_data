@@ -23,8 +23,8 @@ CACHE_DIR = ROOT / ".cache"                    # ignoré par Git
 MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 # --- Paramètres de scoring (docs/conception.md, section Scoring) -------------
-TAU_LOW = 0.25         # τ_bas : en dessous, la similarité compte pour 0
-TAU_HIGH = 0.75        # τ_haut : au dessus, la similarité compte pour 1
+TAU_LOW = 0.40         # τ_bas : en dessous, la similarité compte pour 0
+TAU_HIGH = 0.70        # τ_haut : au dessus, la similarité compte pour 1
 ALPHA = 0.70           # poids de la couverture dans le score final
 LAMBDA = 0.20          # poids de l'auto-évaluation Likert dans le score de bloc
 KAPPA = 0.60           # plancher de s'(c) pour un outil coché
