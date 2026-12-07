@@ -1,118 +1,158 @@
 # Reco métiers · Du récit aux métiers de la donnée
 
-**Projet NLP — ECE ING5 Data & IA, 2026–2027 - Groupe 2**  
-**Groupe — Alix Monouryhomet, Pia Ayrivié, Jacky Siewe et Harisoa Randrianasolo**
+**Projet NLP — ECE ING5 Data & IA, 2026–2027 · Groupe 2**
 
-## Présentation du projet
+**Alix Monouryhomet, Pia Ayrivié, Jacky Siewe et Harisoa Randrianasolo**
 
-Comment explorer les métiers de la donnée à partir d’une expérience racontée avec ses propres mots ? Reco métiers est une application Streamlit qui rapproche un récit des compétences d’un référentiel et propose **jusqu’à trois pistes de métiers**, avec une explication pour chacune.
+## Le projet
 
-Une personne peut partir d’un stage, d’un emploi, d’un projet scolaire ou d’une activité associative. L’application montre les passages de son récit qui ont contribué aux recommandations et permet de consulter le détail des scores.
+Comment proposer des métiers à partir d’une expérience racontée avec ses propres mots ? **Reco métiers** analyse un récit, rapproche ses passages des compétences d’un référentiel et propose jusqu’à **trois métiers de la donnée**. Chaque piste est accompagnée d’un score et d’un extrait du récit qui illustre l’un des rapprochements effectués par le moteur.
+
+L’application s’appuie sur un référentiel construit à partir du ROME et sur un moteur qui combine **analyse sémantique**, **couverture des compétences** et **affinité avec le métier**.
 
 ![Accueil de Reco métiers et accès au questionnaire](docs/images/accueil.png)
 
 ## Lancer l’application
 
-Depuis la racine du dépôt, dans le dossier qui contient `README.md` et `requirements.txt`, créez et activez un environnement virtuel.
+Depuis la racine du dépôt, créez un environnement virtuel et activez-le.
 
-**Sur macOS ou Linux**
+**macOS ou Linux**
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-**Sur Windows avec PowerShell**
+**Windows PowerShell**
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-**Installez les dépendances et démarrez Streamlit**
+Installez les dépendances, puis démarrez Streamlit.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m streamlit run app/Accueil.py
 ```
 
-Ouvrez l’adresse **Local URL** affichée dans le terminal, généralement `http://localhost:8501`. Le premier lancement du moteur peut nécessiter le téléchargement du modèle SBERT. Pour arrêter Streamlit, appuyez sur **Ctrl+C** dans le terminal.
+Ouvrez l’adresse **Local URL** affichée dans le terminal, généralement [http://localhost:8501](http://localhost:8501). Le premier calcul peut nécessiter le téléchargement du modèle SBERT. Pour arrêter l’application, utilisez **Ctrl+C**.
+
+## Démarche du projet
+
+Le travail a suivi quatre étapes. Le référentiel définit ce que le système peut recommander. Le NLP mesure la proximité des textes. Le scoring transforme ces mesures en pistes de métiers. Streamlit permet de les consulter et de comprendre le calcul.
+
+| Étape | Responsable | Choix principal |
+|---|---|---|
+| **Référentiel** | Alix Monouryhomet | Sélectionner les métiers de la donnée dans le ROME, regrouper les formulations proches et pondérer les compétences selon leur place dans chaque métier. |
+| **Analyse sémantique** | Pia Ayrivié | Comparer une approche lexicale TF-IDF à un encodeur SBERT multilingue et mettre en cache les embeddings du référentiel. |
+| **Scoring et évaluation** | Jacky Siewe | Calibrer les similarités, combiner couverture et affinité, puis évaluer le classement et l’abstention sur des profils de test. |
+| **Application et intégration** | Harisoa Randrianasolo | Construire le questionnaire, afficher les recommandations et les graphiques, puis vérifier le parcours avec le moteur SBERT. |
+
+### 1. Construire le référentiel
+
+Le référentiel est issu du **ROME 4.0, version 62**, publié par France Travail sous **Licence Ouverte**. Il rassemble **14 métiers, 70 compétences, 6 familles et 272 liens entre métiers et compétences**.
+
+La sélection des métiers délimite le périmètre de l’application. Le regroupement des savoir-faire en compétences communes permet de comparer les métiers sur une base partagée. Chaque lien reçoit un poids de **1 à 3**. Les compétences au cœur du métier ont ainsi davantage d’influence sur son score de couverture. Les descriptions courtes des métiers facilitent leur encodage par SBERT.
+
+La construction du référentiel est documentée dans le [notebook ROME](notebooks/01_referentiel.ipynb).
+
+### 2. Mesurer la proximité entre le récit et les compétences
+
+`storage.build_answers()` structure les réponses du formulaire. `preprocess.py` extrait des passages du récit et des précisions saisies dans les questions guidées. Ce découpage permet de retrouver le passage qui a produit le rapprochement le plus élevé pour une compétence donnée.
+
+`embeddings.py` utilise **SBERT multilingue** (`paraphrase-multilingual-MiniLM-L12-v2`) pour représenter les passages et les descriptions de compétences par des vecteurs. Le moteur mesure leur proximité avec la **similarité cosinus**. Le modèle est réutilisé et les vecteurs du référentiel sont mis en cache.
+
+**TF-IDF** sert de point de comparaison. Cette approche pondère les mots présents dans les textes. SBERT représente les passages dans leur contexte, ce qui permet aussi d’étudier les rapprochements entre formulations différentes. La méthode et la comparaison sont présentées dans le [notebook d’analyse sémantique](notebooks/02_nlp.ipynb).
+
+### 3. Transformer les similarités en scores de métiers
+
+Dans `scoring.py`, le moteur retient, pour chaque compétence, la similarité la plus élevée parmi les passages du récit. Il la **recalibre entre deux seuils** pour obtenir une valeur de 0 à 1. La sélection d’un outil peut ensuite appliquer un plancher **κ** aux compétences associées à cet outil.
+
+Le score d’un métier combine deux indicateurs.
+
+| Indicateur | Calcul |
+|---|---|
+| **Couverture** | Moyenne des valeurs obtenues pour les compétences du métier, pondérée par leur importance. |
+| **Affinité** | Proximité sémantique recalibrée entre le texte du profil et la description du métier. |
+
+**Score = α × couverture + (1 − α) × affinité**
+
+Par exemple, avec **α = 0,70**, une couverture de **0,40** et une affinité de **0,60** donnent `0,70 × 0,40 + 0,30 × 0,60 = 0,46`.
+
+L’**auto-évaluation** intervient dans le diagnostic par famille via le paramètre **λ**. `recommend.run_engine()` produit le classement et les extraits associés aux compétences. Un **garde-fou** permet au moteur de s’abstenir lorsque les rapprochements ou les scores sont trop faibles.
 
 ## Parcours dans l’application
 
 ### 1. Décrire son expérience
 
-Le questionnaire commence par un récit libre. L’utilisateur peut préciser son parcours, les outils qu’il a utilisés et son autonomie dans les six familles de compétences. Il peut aussi décrire des situations concrètes, comme la protection de données personnelles ou l’évaluation d’un outil d’IA.
+L’utilisateur saisit un récit libre, puis peut compléter son parcours, les outils utilisés, son niveau d’autonomie et les situations qu’il a rencontrées. Les questions sont définies dans [`data/questionnaire.json`](data/questionnaire.json). Les réponses restent accessibles pendant la navigation dans la session, jusqu’à la création d’un nouveau questionnaire.
 
-Les questions sont définies dans [`data/questionnaire.json`](data/questionnaire.json). Les réponses sont enregistrées dans `data/sessions/` sur la machine qui exécute l’application. Le formulaire invite à éviter les noms, coordonnées et informations confidentielles.
+Lorsque l’analyse est lancée, les réponses sont enregistrées dans `data/sessions/` sur la machine qui exécute l’application. Le formulaire invite à éviter les noms, coordonnées et informations confidentielles.
 
-![Niveaux d’autonomie numérotés dans le questionnaire](docs/images/questionnaire.png)
+![Questionnaire et saisie du récit d’expérience](docs/images/questionnaire.png)
 
-### 2. Lire les recommandations
+### 2. Lire les recommandations et comparer les familles
 
-Chaque carte affiche un métier, son score, sa couverture et son affinité. Un extrait du récit et la compétence associée illustrent le rapprochement. La carte présente aussi les points forts et les compétences à approfondir.
+Chaque carte présente le **score**, la **couverture**, l’**affinité** et un extrait du récit associé à une compétence. Elle indique aussi les points forts et les compétences à approfondir. L’export JSON contient les métiers et les scores affichés. Le récit saisi reste hors de l’export.
 
-Sur le profil de test **Data Analyst**, construit autour de l’analyse de ventes avec SQL, pandas et un tableau de bord, le métier attendu est apparu en **première position avec un score de 0,57** lors de l’essai documenté. Ce score sert à comparer les pistes proposées pour ce profil.
-
-Si le moteur estime que les éléments fournis sont insuffisants ou que le classement reste sous le seuil de recommandation, l’application invite à compléter le récit. Un export JSON permet de télécharger les métiers et les scores sans inclure le récit saisi.
+Sur l’exemple illustré ci-dessous, le profil décrit une analyse de ventes avec SQL, pandas et un tableau de bord. **Data Analyst**, le métier attendu, apparaît en **première position avec un score de 0,56 sur 1**. Le score sert à comparer les pistes proposées pour ce profil.
 
 ![Trois pistes de métiers avec leurs scores et leurs justifications](docs/images/resultats.png)
 
-### 3. Comprendre les scores
+Le graphique compare les **six familles sur une même échelle de 0 à 1**. Il donne une vue d’ensemble du profil. Les cartes de métiers présentent, elles, la couverture et l’affinité propres à chaque piste.
 
-La page **Transparence** affiche les formules, un exemple chiffré et les rapprochements entre le récit et les compétences. Elle permet de relancer le calcul avec trois réglages :
+![Graphique en barres des scores par famille de compétences](docs/images/resultats-scores-par-famille.png)
 
-- **λ**, le poids de l’auto-évaluation dans les scores par famille.
-- **κ**, le plancher appliqué aux compétences associées aux outils cochés.
-- **Le score minimal de recommandation**, qui détermine si le moteur peut proposer des pistes.
+### 3. Suivre le calcul dans Transparence
 
-![Formules et exemple chiffré sur la page Transparence](docs/images/transparence.png)
+La page **Transparence** affiche les formules, un exemple chiffré et les scores obtenus. Elle permet de modifier **λ**, **κ** et le **seuil minimal de recommandation**, puis de recalculer les résultats à partir du même questionnaire.
+
+![Détail des rapprochements et des scores sur la page Transparence](docs/images/transparence.png)
+
+La **carte de similarité** affiche le cosinus brut **avant recalibrage**. Chaque ligne représente un passage du récit (`P1`, `P2`…), et chaque colonne une compétence. La vue se limite aux trois compétences dont les meilleures similarités sont les plus élevées. Elle permet de repérer quel passage a contribué à un rapprochement et de comparer sa valeur brute à la valeur recalibrée affichée sur la page.
+
+![Carte de similarité cosinus entre les passages du récit et les compétences](docs/images/transparence-similarites.png)
 
 #### Quand aucune piste n’atteint le seuil
 
-Pour tester ce cas, nous avons relevé le seuil minimal de recommandation à **1,00**. L’application continue d’afficher les scores par famille de compétences et invite à compléter le récit.
+Pour vérifier l’abstention dans l’interface, nous avons relevé le seuil minimal à **1,00** sur le profil de démonstration. Les recommandations disparaissent, les scores par famille restent visibles et l’application propose de compléter le récit.
 
 ![Écran de résultats sans recommandation, avec les scores par famille](docs/images/resultats-sans-recommandation.png)
 
 ### 4. Explorer le référentiel
 
-Le référentiel rassemble **14 métiers, 70 compétences, 6 familles et 272 liens entre métiers et compétences**. Il a été construit à partir du **ROME 4.0, version 62**, publié par France Travail sous **Licence Ouverte**.
-
-Dans **Métiers**, chaque fiche présente une description et les compétences associées, avec leur importance pour le métier. Dans **Compétences**, la recherche par mot-clé et le filtre par famille permettent d’explorer le catalogue.
+L’onglet **Métiers** présente les fiches et les compétences associées, avec leur importance. L’onglet **Compétences** permet de faire une recherche par mot-clé ou de filtrer par famille.
 
 ![Fiche métier et compétences associées](docs/images/referentiel-metiers.png)
 
-![Recherche de compétences dans le référentiel](docs/images/referentiel-competences.png)
+![Onglet Compétences et filtres du référentiel](docs/images/referentiel-competences.png)
 
-## Comment fonctionne le moteur NLP
+## Évaluation et limites
 
-1. **Préparer le récit.** `storage.build_answers()` structure les réponses du formulaire. `preprocess.py` extrait des passages des réponses ouvertes et des précisions saisies dans les questions guidées.
-2. **Comparer les textes.** `embeddings.py` utilise le modèle SBERT multilingue `paraphrase-multilingual-MiniLM-L12-v2` pour représenter les textes sous forme de vecteurs. La similarité cosinus mesure leur proximité. Le modèle est réutilisé et les embeddings du référentiel sont mis en cache.
-3. **Calculer les indicateurs.** `scoring.py` calibre les similarités entre deux seuils. La **couverture** d’un métier est une moyenne pondérée des scores de ses compétences. L’**affinité** mesure la proximité entre le récit complet et la description du métier.
-4. **Classer et expliquer.** `recommend.run_engine()` produit le classement et les éléments utiles à l’explication. Streamlit utilise cette sortie pour afficher les cartes et leurs justifications.
+L’évaluation est menée à deux niveaux. Le premier vérifie la capacité du modèle à rapprocher une phrase d’une compétence pertinente. Le second examine si le métier attendu apparaît dans les recommandations.
 
-Le score de base combine les deux indicateurs :
+| Évaluation | TF-IDF | SBERT |
+|---|---:|---:|
+| **AUC ROC sur 50 paires phrase–compétence annotées** | 0,69 | 0,89 |
+| **Métier attendu en première position sur 9 profils documentés** | 3/9 | 5/9 |
+| **Métier attendu parmi les 3 premières pistes sur ces profils** | 7/9 | 9/9 |
 
-**Score = α × couverture + (1 − α) × affinité**
+L’**AUC ROC** mesure la capacité à classer les paires pertinentes devant les paires non pertinentes. Le **Top 3** évalue le classement des métiers dans la configuration expérimentale décrite dans le notebook. Un **dixième profil**, pauvre en informations, a servi à vérifier que le moteur pouvait s’abstenir.
 
-Avec un poids de couverture de **0,70**, une couverture de **0,40** et une affinité de **0,60**, le score vaut **0,46**. Ces valeurs servent à illustrer la formule.
+L’analyse par retrait de composants montre le rôle de l’affinité. Sur les mêmes profils, le nombre de métiers attendus retrouvés dans le Top 3 passe de **9/9 à 6/9** lorsque l’affinité est retirée.
 
-## Validation et limites
+Ces résultats sont **exploratoires**. Les profils ont aussi servi à étudier les réglages. Une évaluation sur des profils indépendants permettrait d’estimer la capacité du système à bien classer de nouveaux récits. Des rapprochements restent discutables. Dans la démonstration, un passage sur l’exploration de données est associé à **« Exploitation de solutions d’IA »** alors que le passage ne décrit pas explicitement cet usage. L’affichage de l’extrait permet de repérer et d’examiner cette erreur.
 
-L’évaluation s’appuie sur **50 paires annotées** pour étudier la calibration et **10 profils de test** avec des résultats attendus. Les profils couvrent des cas typiques, un profil pauvre et deux formulations différentes d’une même expérience. La comparaison entre **TF-IDF et SBERT**, les essais de sensibilité et les ablations sont détaillés dans le [notebook de scoring](notebooks/03_scoring.ipynb).
+Le protocole, les réglages et les résultats détaillés sont disponibles dans le [notebook de scoring et d’évaluation](notebooks/03_scoring.ipynb).
 
-La dernière exécution de la suite a donné **29 tests réussis**, dont le test qui transforme les réponses du questionnaire, appelle le moteur SBERT et vérifie que des pistes et des preuves sont produites.
+## Vérifier l’intégration
+
+Lors de la validation de l’intégration SBERT, **29 tests ont réussi**, dont un test qui transforme les réponses du questionnaire, appelle le moteur et vérifie que des pistes accompagnées de preuves textuelles sont produites.
 
 ```bash
 python -m pytest -q
 ```
 
-Les recommandations se limitent aux métiers du référentiel et dépendent des éléments donnés dans le récit. Un rapprochement de texte peut aussi être discutable. La page Transparence permet d’examiner les valeurs et de comprendre comment elles contribuent au classement.
-
-## Ressources du projet
-
-- [Notebook du référentiel ROME](notebooks/01_referentiel.ipynb)
-- [Notebook d’analyse sémantique](notebooks/02_nlp.ipynb)
-- [Notebook de scoring et d’évaluation](notebooks/03_scoring.ipynb)
-- [Profils de test et métiers attendus](data/test_profiles/attendus.csv)
-- [Journal des difficultés et des solutions](docs/journal_difficultes.md)
+Les [profils de test et métiers attendus](data/test_profiles/attendus.csv) permettent de retrouver les cas d’évaluation. Le [journal des difficultés](docs/journal_difficultes.md) retrace les problèmes rencontrés et les solutions retenues.

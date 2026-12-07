@@ -1,10 +1,12 @@
-"""Affiche les pistes de métiers, leurs justifications et l’export JSON."""
+"""Affiche les pistes de métiers, les scores par famille et l’export JSON."""
 
 import ui  # noqa: F401  (doit rester le premier import pour configurer sys.path)
 import json
 from html import escape
 
 import streamlit as st
+
+from src import viz
 
 st.set_page_config(
     page_title="Vos pistes de métiers | Reco métiers",
@@ -208,6 +210,26 @@ with st.container(key="resultats_page"):
     if scores_par_bloc:
         st.subheader("Scores par famille de compétences")
         st.caption(f"Couverture globale · {results['global_coverage']:.0%}")
+
+        # Toutes les familles partagent la même échelle, de 0 à 1.
+        figure = viz.block_bars(scores_par_bloc)
+        figure.update_traces(
+            marker_color="#176354",
+            text=[score_francais(score) for score in scores_par_bloc.values()],
+        )
+        figure.update_xaxes(title_text="Score sur 1")
+        figure.update_yaxes(automargin=True)
+        figure.update_layout(
+            height=330,
+            margin={"t": 12, "b": 45},
+        )
+        st.plotly_chart(
+            figure,
+            width="stretch",
+            config={"displayModeBar": False},
+        )
+
+        # Les valeurs restent disponibles en texte sous le graphique.
         blocs_html = "".join(
             f'<div class="bloc-score"><dt>{escape(str(bloc))}</dt>'
             f"<dd>{score_francais(score)}</dd></div>"

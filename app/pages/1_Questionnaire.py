@@ -13,6 +13,7 @@ st.set_page_config(
 )
 
 CLE_RECIT = "open.q_projet"
+CLE_BROUILLON = "questionnaire_brouillon"
 
 NIVEAUX = {
     1: "1 — Je découvre cette activité",
@@ -126,15 +127,58 @@ st.markdown(
 )
 
 
+def memoriser_reponse(cle: str) -> None:
+    """Garde la dernière réponse dans le brouillon."""
+    brouillon = st.session_state.setdefault(CLE_BROUILLON, {})
+    brouillon[cle] = st.session_state[cle]
+
+
+def champ_persistant(widget, libelle: str, *, key: str, **options):
+    """Recharge une réponse quand on revient sur la page."""
+    brouillon = st.session_state.setdefault(CLE_BROUILLON, {})
+    if key in brouillon and key not in st.session_state:
+        st.session_state[key] = brouillon[key]
+
+    return widget(
+        libelle,
+        key=key,
+        on_change=memoriser_reponse,
+        args=(key,),
+        **options,
+    )
+
+
+def effacer_resultats() -> None:
+    """Efface l’analyse précédente et ses réglages de transparence."""
+    for cle in (
+        "answers",
+        "results",
+        "transparence_resultats",
+        "transparence_params",
+        "transparence_confirmation",
+    ):
+        st.session_state.pop(cle, None)
+
+
+def nouveau_questionnaire() -> None:
+    """Vide les champs de la session pour repartir de zéro."""
+    brouillon = st.session_state.pop(CLE_BROUILLON, {})
+    for cle in brouillon:
+        st.session_state.pop(cle, None)
+
+    effacer_resultats()
+
+
 def afficher_question(section_id: str, question: dict) -> None:
-    """Affiche un champ en conservant la clé attendue par le stockage."""
+    """Affiche les questions avec les clés attendues par le moteur."""
     question_id = question["id"]
     key = f"{section_id}.{question_id}"
     type_question = question["type"]
     texte = question["text"]
 
     if type_question == "single":
-        st.selectbox(
+        champ_persistant(
+            st.selectbox,
             texte,
             options=question["options"],
             index=None,
@@ -142,7 +186,8 @@ def afficher_question(section_id: str, question: dict) -> None:
             key=key,
         )
     elif type_question == "number":
-        st.number_input(
+        champ_persistant(
+            st.number_input,
             texte,
             min_value=question["min"],
             max_value=question["max"],
@@ -156,7 +201,8 @@ def afficher_question(section_id: str, question: dict) -> None:
         if description:
             st.caption(description)
 
-        st.selectbox(
+        champ_persistant(
+            st.selectbox,
             f"Votre expérience · {titre}",
             options=list(NIVEAUX),
             format_func=NIVEAUX.__getitem__,
@@ -166,16 +212,18 @@ def afficher_question(section_id: str, question: dict) -> None:
             key=key,
         )
     elif type_question == "multi":
-        st.multiselect(
+        champ_persistant(
+            st.multiselect,
             texte,
             options=question["options"],
             placeholder="Sélectionner vos réponses",
             key=key,
         )
     elif type_question == "open":
-        st.text_area(texte, height=100, key=key)
+        champ_persistant(st.text_area, texte, height=100, key=key)
     elif type_question == "yes_no_detail":
-        reponse = st.radio(
+        reponse = champ_persistant(
+            st.radio,
             texte,
             options=["oui", "non"],
             format_func=str.capitalize,
@@ -184,17 +232,23 @@ def afficher_question(section_id: str, question: dict) -> None:
             key=key,
         )
         if reponse == "oui":
-            st.text_area(question["detail_label"], height=100, key=f"{key}.detail")
+            champ_persistant(
+                st.text_area,
+                question["detail_label"],
+                height=100,
+                key=f"{key}.detail",
+            )
 
 
 def collecter_reponses(questionnaire: dict) -> dict:
     """Prépare les réponses attendues par storage.build_answers."""
+    brouillon = st.session_state.get(CLE_BROUILLON, {})
     valeurs = {}
 
     for section in questionnaire["sections"]:
         for question in section["questions"]:
-            key = f"{section['id']}.{question['id']}"
-            valeur = st.session_state.get(key)
+            cle = f"{section['id']}.{question['id']}"
+            valeur = brouillon.get(cle)
 
             if isinstance(valeur, str):
                 valeur = valeur.strip()
@@ -202,19 +256,20 @@ def collecter_reponses(questionnaire: dict) -> dict:
             if valeur in (None, "", []):
                 continue
 
+            # Ces deux choix permettent de répondre sans donner de note.
             if question["type"] == "likert" and valeur in (
                 "jamais_fait",
                 "ne_connait_pas",
             ):
                 continue
 
-            valeurs[key] = valeur
+            valeurs[cle] = valeur
 
             if question["type"] == "yes_no_detail" and valeur == "oui":
-                detail_key = f"{key}.detail"
-                detail = (st.session_state.get(detail_key) or "").strip()
+                cle_detail = f"{cle}.detail"
+                detail = (brouillon.get(cle_detail) or "").strip()
                 if detail:
-                    valeurs[detail_key] = detail
+                    valeurs[cle_detail] = detail
 
     return valeurs
 
@@ -235,8 +290,16 @@ with st.container(key="questionnaire_page"):
         "expliquer quelles pistes de métiers de la donnée explorer."
     )
 
+    if st.session_state.get(CLE_BROUILLON):
+        st.button(
+            "Créer un nouveau questionnaire",
+            on_click=nouveau_questionnaire,
+            help="Efface les réponses et les résultats affichés dans cette session.",
+        )
+
     with st.container(key="questionnaire_recit"):
-        st.text_area(
+        champ_persistant(
+            st.text_area,
             "Votre récit",
             height=155,
             placeholder=(
@@ -291,8 +354,8 @@ with st.container(key="questionnaire_page"):
 
     with st.container(key="questionnaire_envoi"):
         st.caption(
-            "Pour lancer l’analyse, vos réponses sont enregistrées dans un fichier "
-            "sur la machine qui héberge l’application."
+            "Lorsque vous lancez l’analyse, vos réponses sont enregistrées "
+            "dans un fichier sur la machine qui héberge l’application."
         )
 
         if st.button("Découvrir mes pistes de métiers", type="primary"):
@@ -306,6 +369,8 @@ with st.container(key="questionnaire_page"):
                     results = recommend.run_engine(answers, ui.get_reference())
                     storage.save_session(answers)
 
+                # Les réglages de transparence repartent de zéro pour cette analyse.
+                effacer_resultats()
                 st.session_state["answers"] = answers
                 st.session_state["results"] = results
                 st.switch_page("pages/2_Resultats.py")
