@@ -1,0 +1,56 @@
+{
+  "session_id": "test_07",
+  "profile": {
+    "niveau": "Bac+5",
+    "experience_annees": 2
+  },
+  "likert": {
+    "stats": 4,
+    "ml": 3,
+    "ingenierie_donnees": 3,
+    "bi": 4,
+    "gouvernance": 1,
+    "gestion_projet": 3
+  },
+  "tools": [
+    "Python",
+    "SQL",
+    "pandas",
+    "scikit-learn",
+    "Power BI",
+    "Git",
+    "Excel"
+  ],
+  "open": {
+    "q_projet": "J'ai analysé les données de vente d'un distributeur avec SQL et pandas, puis construit un modèle pour prévoir la demande des trois mois suivants avec scikit-learn. J'ai ensuite présenté les résultats et un tableau de bord à l'équipe commerciale.",
+    "q_gout": "J'aime autant explorer les données pour comprendre les tendances que construire des modèles pour anticiper la suite. J'aime aussi expliquer mes conclusions à des personnes non spécialistes.",
+    "q_appris": "J'ai appris à comparer plusieurs réglages de mes modèles avec une recherche par grille, et à représenter les résultats avec Power BI."
+  },
+  "guided": {
+    "classification_textes": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "deploiement": {
+      "reponse": "non",
+      "detail": ""
+    },
+    "evaluation": {
+      "reponse": "oui",
+      "detail": "J'ai calculé l'erreur quadratique moyenne des prévisions et utilisé la validation croisée pour comparer les modèles."
+    },
+    "rgpd": {
+      "reponse": "non",
+      "detail": ""
+    }
+  },
+  "preferences": {
+    "secteur": [
+      "finance",
+      "télécom"
+    ],
+    "type_poste": [
+      "analyse"
+    ]
+  }
+}

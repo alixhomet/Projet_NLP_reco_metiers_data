@@ -1,0 +1,51 @@
+phrase,competency_id,pertinente
+"J'ai exploré un jeu de données pour identifier les tendances et les valeurs aberrantes.",C01,1
+"J'ai construit un modèle de régression pour expliquer les variations des ventes.",C02,1
+"Avant de recueillir les données, j'ai défini les groupes expérimentaux et la méthode d'analyse.",C03,1
+"J'ai estimé les ventes des trois prochains mois à partir des données historiques.",C04,1
+"J'ai supprimé les doublons et vérifié la cohérence des valeurs manquantes.",C06,1
+"J'ai uniquement importé un fichier CSV sans examiner son contenu.",C01,0
+"J'ai calculé la moyenne des ventes sans construire de modèle statistique.",C02,0
+"J'ai analysé les résultats d'une expérience dont le protocole avait été défini par une autre équipe.",C03,0
+"J'ai créé un graphique représentant les ventes des mois précédents.",C04,0
+"J'ai animé une réunion pour répartir les tâches entre les collaborateurs.",C06,0
+"J'ai développé un algorithme capable de reconnaître automatiquement différentes catégories d'images.",C14,1
+"J'ai utilisé l'historique des transactions pour estimer le risque de départ des clients.",C15,1
+"J'ai comparé plusieurs configurations d'hyperparamètres pour améliorer les performances de mon modèle.",C17,1
+"J'ai mesuré le rappel et le F1-score de mon classifieur sur des données de test.",C18,1
+"J'ai utilisé un modèle de classification déjà disponible sans développer son algorithme.",C14,0
+"J'ai réalisé une segmentation descriptive des clients sans chercher à prédire leur comportement futur.",C15,0
+"J'ai calculé les performances d'un modèle sans modifier ses paramètres ni chercher à les améliorer.",C17,0
+"J'ai conçu le schéma relationnel d'une base de données.",C18,0
+"J'ai défini les tables et les relations nécessaires pour stocker les commandes et les informations clients.",C25,1
+"J'ai écrit des requêtes avec des jointures pour récupérer des informations dans PostgreSQL.",C26,1
+"J'ai organisé le stockage de plusieurs téraoctets de données en partitions pour faciliter leur traitement.",C27,1
+"J'ai construit un pipeline qui transfère automatiquement les données entre une application et un entrepôt.",C31,1
+"J'ai interrogé une base existante sans modifier ni concevoir son architecture.",C25,0
+"J'ai réalisé des calculs statistiques sur un fichier Excel sans utiliser de base de données.",C26,0
+"J'ai analysé un petit fichier de données sur mon ordinateur sans mettre en place de solution de stockage.",C27,0
+"J'ai rédigé une présentation sur la réglementation européenne.",C31,0
+"J'ai créé une interface Power BI permettant de visualiser les principaux indicateurs de performance.",C39,1
+"Chaque semaine, je transmets à la direction une synthèse chiffrée de l'activité commerciale.",C40,1
+"J'ai étudié l'évolution du taux de conversion pour identifier les causes d'une baisse des performances.",C42,1
+"J'ai organisé des séances pratiques pour apprendre aux salariés à utiliser leur nouvel outil décisionnel.",C45,1
+"J'ai calculé des prévisions de ventes sans créer de visualisation ni de tableau de bord.",C39,0
+"J'ai produit une analyse ponctuelle pour un projet de recherche sans assurer de suivi régulier de l'activité.",C40,0
+"J'ai installé un logiciel de gestion de bases de données.",C42,0
+"J'ai réentraîné un réseau de neurones sur de nouvelles données.",C45,0
+"J'ai vérifié la base légale des traitements de données personnelles et le respect des droits des utilisateurs.",C47,1
+"J'ai limité l'accès aux informations sensibles aux seules personnes autorisées.",C48,1
+"J'ai documenté les sources de données, leurs responsables et les flux entre les services.",C52,1
+"J'ai examiné les processus internes pour identifier des écarts et proposer des actions correctives.",C56,1
+"J'ai nettoyé des données personnelles sans examiner les obligations légales liées à leur traitement.",C47,0
+"J'ai organisé des données clients dans plusieurs tables sans définir de règles de confidentialité.",C48,0
+"J'ai créé un modèle de prédiction des ventes.",C52,0
+"J'ai développé une application de reconnaissance d'images.",C56,0
+"J'ai établi le calendrier du projet, suivi les dépenses et coordonné les différents intervenants.",C57,1
+"J'ai organisé le travail de mon équipe en cycles courts avec des réunions de rétrospective.",C58,1
+"J'ai expliqué les conclusions de notre analyse à des responsables qui ne possédaient pas de connaissances techniques.",C60,1
+"J'ai interrogé les utilisateurs pour comprendre leurs attentes avant de proposer une solution.",C62,1
+"J'ai réalisé une tâche technique individuelle sans gérer le budget ni le calendrier du projet.",C57,0
+"J'ai suivi une formation théorique sur Scrum sans participer à une démarche agile.",C58,0
+"J'ai optimisé les requêtes SQL d'une base de données.",C60,0
+"J'ai configuré un serveur pour héberger une application.",C62,0
